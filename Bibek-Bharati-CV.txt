@@ -1,0 +1,37 @@
+Bibek Bharati
+Cybersecurity Professional
+
+Email: bharatibibek66@gmail.com
+Phone: (+977) 9866525821
+Location: Kathmandu, Nepal
+
+Profile
+I am a cybersecurity-focused professional with a strong interest in defending systems, analyzing threats, and building secure digital experiences that are both resilient and practical. My background combines cybersecurity fundamentals, ethical hacking, and modern web development, allowing me to approach security with a balance of technical depth and product clarity.
+
+Education
+- Bachelor of Cyber Security and Ethical Hacking, Coventry University, Kathmandu (2022 – Present)
+- +2 in Science, Morgan International College, Kathmandu (2019 – 2021)
+
+Core Focus Areas
+- SOC operations and monitoring
+- Incident response and triage
+- Cloud security and misconfiguration review
+- IoT security assessment
+- Secure system design and digital resilience
+
+Certifications
+- Ethical Hacker, Cisco Networking Academy (Issued: Apr 04, 2025)
+
+Technical Skills
+- Threat detection and analysis
+- Security operations and incident response
+- Cloud and identity security review
+- Ethical hacking and vulnerability assessment
+- Web technologies and secure frontend practices
+
+Portfolio
+- bibekbharati.com.np
+- https://github.com/bharatibibek/bharatibibek
+
+Availability
+Open to collaborations, security-focused product work, and meaningful opportunities where thoughtful design and technical rigor matter.

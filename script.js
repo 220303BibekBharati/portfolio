@@ -1,189 +1,154 @@
-// Mobile Navigation Toggle
-const hamburger = document.querySelector('.hamburger');
-const navLinks = document.querySelector('.nav-links');
 const header = document.getElementById('header');
+const navLinks = document.querySelectorAll('.nav-links a');
 
-hamburger.addEventListener('click', () => {
-    navLinks.classList.toggle('active');
-});
-
-// Close mobile menu when clicking on a link
-document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', () => {
-        navLinks.classList.remove('active');
-    });
-});
-
-// Smooth scrolling for navigation links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        
-        const targetId = this.getAttribute('href');
-        if (targetId === '#') return;
-        
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
-            window.scrollTo({
-                top: targetElement.offsetTop - 80,
-                behavior: 'smooth'
-            });
-        }
-    });
-});
-
-// Header scroll effect
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-        header.classList.add('scrolled');
-    } else {
-        header.classList.remove('scrolled');
-    }
-});
-
-// Scroll animations
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
-    });
-}, observerOptions);
-
-// Observe elements for animation
-document.querySelectorAll('.skill-card, .project-card, .certification-card, .timeline-item').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(el);
-});
-
-// Add animation delay for skill cards
-document.querySelectorAll('.skill-card').forEach((card, index) => {
-    card.style.transitionDelay = `${index * 0.1}s`;
-});
-
-// Add animation delay for project cards
-document.querySelectorAll('.project-card').forEach((card, index) => {
-    card.style.transitionDelay = `${index * 0.1}s`;
-});
-
-// Typing effect for hero section
-function initTypingEffect() {
-    const tagline = document.querySelector('.tagline');
-    if (!tagline) return;
-    
-    const text = tagline.textContent;
-    tagline.textContent = '';
-    tagline.style.borderRight = '2px solid var(--secondary)';
-    
-    let i = 0;
-    function typeWriter() {
-        if (i < text.length) {
-            tagline.textContent += text.charAt(i);
-            i++;
-            setTimeout(typeWriter, 50);
-        } else {
-            setTimeout(() => {
-                tagline.style.borderRight = 'none';
-            }, 1000);
-        }
-    }
-    
-    // Start typing after a delay
-    setTimeout(typeWriter, 1000);
+function handleScroll() {
+    if (!header) return;
+    header.classList.toggle('scrolled', window.scrollY > 20);
 }
 
-// Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
-    initTypingEffect();
-    
-    // Add loading animation
-    document.body.style.opacity = '0';
-    document.body.style.transition = 'opacity 0.5s ease';
-    
-    setTimeout(() => {
-        document.body.style.opacity = '1';
-    }, 100);
-});
+function initNavBehaviour() {
+    const nav = document.querySelector('.nav-links');
+    const menuBtn = document.querySelector('.hamburger');
+    const navButton = document.querySelector('.nav-button');
 
-// Current year for footer
-document.addEventListener('DOMContentLoaded', function() {
-    const yearElement = document.querySelector('.footer-content p:first-child');
-    if (yearElement) {
-        const currentYear = new Date().getFullYear();
-        yearElement.innerHTML = `&copy; ${currentYear} Bibek Bharati. All Rights Reserved.`;
-    }
-});
+    if (!nav) return;
 
-// Simple form validation for future contact form
-function validateForm(form) {
-    const inputs = form.querySelectorAll('input[required], textarea[required]');
-    let isValid = true;
-    
-    inputs.forEach(input => {
-        if (!input.value.trim()) {
-            input.style.borderColor = 'var(--accent)';
-            isValid = false;
-        } else {
-            input.style.borderColor = '';
-        }
-    });
-    
-    return isValid;
-}
-
-// Add active class to current section in navigation
-function setActiveNavLink() {
-    const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('.nav-links a');
-    
-    let currentSection = '';
-    
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop - 100;
-        const sectionHeight = section.clientHeight;
-        if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-            currentSection = section.getAttribute('id');
-        }
-    });
-    
     navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${currentSection}`) {
-            link.classList.add('active');
+        link.addEventListener('click', () => nav.classList.remove('active'));
+    });
+
+    if (navButton) {
+        navButton.addEventListener('click', () => nav.classList.remove('active'));
+    }
+
+    if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+    }
+}
+
+function setActiveLink() {
+    const sections = document.querySelectorAll('section[id]');
+    let currentId = 'home';
+
+    sections.forEach(section => {
+        const top = section.offsetTop - 140;
+        if (window.scrollY >= top) {
+            currentId = section.getAttribute('id');
+        }
+    });
+
+    navLinks.forEach(link => {
+        const isActive = link.getAttribute('href') === `#${currentId}`;
+        link.classList.toggle('active', isActive);
+    });
+}
+
+function initTyping() {
+    const typedText = document.querySelector('.typed-text');
+    if (!typedText) return;
+
+    const phrases = [
+        'soc.analysis --mode active',
+        'incident.response --status ready',
+        'cloud.audit --review critical',
+        'iot.security --scan stable'
+    ];
+
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    const tick = () => {
+        const current = phrases[phraseIndex];
+
+        if (!deleting) {
+            charIndex += 1;
+            typedText.textContent = current.slice(0, charIndex);
+            if (charIndex >= current.length) {
+                deleting = true;
+                setTimeout(tick, 1300);
+                return;
+            }
+        } else {
+            charIndex -= 1;
+            typedText.textContent = current.slice(0, charIndex);
+            if (charIndex <= 0) {
+                deleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+            }
+        }
+
+        const speed = deleting ? 32 : 90;
+        setTimeout(tick, speed);
+    };
+
+    setTimeout(tick, 700);
+}
+
+function initParallax() {
+    const hero = document.querySelector('.hero');
+    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    hero.addEventListener('pointermove', (event) => {
+        const rect = hero.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+
+        const glowLeft = hero.querySelector('.hero-glow-left');
+        const glowRight = hero.querySelector('.hero-glow-right');
+
+        if (glowLeft) {
+            glowLeft.style.transform = `translate(${(x - 0.5) * 26}px, ${(y - 0.5) * 18}px)`;
+        }
+
+        if (glowRight) {
+            glowRight.style.transform = `translate(${(x - 0.5) * -22}px, ${(y - 0.5) * -14}px)`;
         }
     });
 }
 
-window.addEventListener('scroll', setActiveNavLink);
-
-// Preload images for better performance
-function preloadImages() {
-    const images = [
-        // Add any image URLs here in the future
-    ];
-    
-    images.forEach(src => {
-        const img = new Image();
-        img.src = src;
-    });
+function initYear() {
+    const year = document.getElementById('year');
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
 }
 
-// Initialize preloading
-preloadImages();
+window.addEventListener('scroll', () => {
+    handleScroll();
+    setActiveLink();
+});
 
-// Export functions for potential module use
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        validateForm,
-        setActiveNavLink,
-        preloadImages
-    };
+function initRevealAnimations() {
+    const revealItems = document.querySelectorAll('.reveal');
+    if (!revealItems.length) return;
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.18 });
+
+        revealItems.forEach((item) => observer.observe(item));
+        return;
+    }
+
+    revealItems.forEach((item) => item.classList.add('visible'));
 }
+
+window.addEventListener('load', () => {
+    handleScroll();
+    setActiveLink();
+    initTyping();
+    initParallax();
+    initYear();
+    initRevealAnimations();
+});
+
+initNavBehaviour();
