@@ -207,8 +207,11 @@ export async function onRequest(context) {
                 const raw = String(env.ADMIN_PATH || '').trim();
                 res.headers.set('X-Login-Check', configProblem(env) ? 'config-missing'
                     : !raw ? 'key-not-set'
+                    : /\s/.test(raw) ? 'key-contains-a-space'
+                    : /[^\x21-\x7e]/.test(raw) ? 'key-has-non-english-or-emoji-characters'
+                    : ADMIN_KEY_BAD.test(raw) ? 'key-contains-one-of # ? / % backslash'
                     : raw.length < 16 ? 'key-too-short'
-                    : !/^[A-Za-z0-9_-]+$/.test(raw) ? 'key-has-invalid-characters'
+                    : raw.length > 128 ? 'key-too-long'
                     : 'key-ok-link-mismatch');
                 return res;
             }
@@ -389,9 +392,16 @@ async function isStaticPost(context, slug) {
    Security: session epoch, sign-in log
    ========================================================= */
 
+// Any visible ASCII character that survives in a URL path: no space, # ? / % or backslash.
+const ADMIN_KEY_RE = /^[\x21-\x7e]{16,128}$/;
+const ADMIN_KEY_BAD = /[#?/%\\]/;
+function validAdminKey(k) {
+    return ADMIN_KEY_RE.test(k) && !ADMIN_KEY_BAD.test(k);
+}
+
 function adminKeyMatches(given, env) {
     const actual = String(env.ADMIN_PATH || '').trim();
-    if (!/^[A-Za-z0-9_-]{16,128}$/.test(actual)) return false; // not set or too short: no login at all
+    if (!validAdminKey(actual)) return false; // not set, too short or unusable in a link: no login at all
     let decoded = '';
     try { decoded = decodeURIComponent(String(given || '')).trim(); } catch { return false; }
     return constantTimeEqual(decoded.padEnd(actual.length, '\u0000').slice(0, 256), actual) && decoded.length === actual.length;
@@ -432,7 +442,7 @@ async function securityInfo(request, env) {
         sessionHours: SESSION_SECONDS / 3600,
         lockout: { freeAttempts: IP_FREE_ATTEMPTS, firstLockMinutes: IP_BASE_LOCK_SECONDS / 60, globalPerHour: GLOBAL_MAX_FAILURES },
         sessionSecretSet: Boolean(env.SESSION_SECRET),
-        adminKeySet: /^[A-Za-z0-9_-]{16,128}$/.test(String(env.ADMIN_PATH || '').trim()),
+        adminKeySet: validAdminKey(String(env.ADMIN_PATH || '').trim()),
         passwordStrong: String(env.RESOURCES_PASSWORD || '').length >= 16,
     });
 }
