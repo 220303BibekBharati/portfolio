@@ -34,7 +34,7 @@
     width: min(100%, 440px);
     padding: clamp(24px, 6vw, 40px);
     text-align: center;
-    background: linear-gradient(180deg, rgba(17, 29, 43, 0.96), rgba(9, 17, 26, 0.92));
+    background: linear-gradient(180deg, rgba(22, 25, 30, 0.96), rgba(13, 15, 18, 0.92));
     box-shadow: var(--shadow);
 }
 
@@ -49,8 +49,8 @@
     height: 72px;
     margin: 0 auto 18px;
     border-radius: 22px;
-    background: linear-gradient(135deg, rgba(104, 225, 253, 0.14), rgba(155, 130, 255, 0.2));
-    border: 1px solid rgba(104, 225, 253, 0.25);
+    background: linear-gradient(135deg, rgba(198, 243, 107, 0.14), rgba(143, 178, 255, 0.2));
+    border: 1px solid rgba(198, 243, 107, 0.25);
     color: var(--primary);
     font-size: 1.8rem;
 }
@@ -92,11 +92,6 @@
     left: 18px;
     color: var(--text-muted);
     pointer-events: none;
-}
-
-.input-wrap input {
-    padding-left: 46px;
-    padding-right: 52px;
 }
 
 .toggle-visibility {
@@ -159,7 +154,7 @@
     padding: 12px 16px;
     border-radius: 14px;
     border: 1px solid var(--line);
-    background: rgba(5, 11, 20, 0.7);
+    background: rgba(8, 9, 11, 0.7);
     color: var(--text);
     font: inherit;
     font-size: 16px; /* prevents iOS zoom on focus */
@@ -170,8 +165,8 @@
 }
 
 .vault-body input:focus {
-    border-color: rgba(104, 225, 253, 0.55);
-    box-shadow: 0 0 0 4px rgba(104, 225, 253, 0.12);
+    border-color: rgba(198, 243, 107, 0.55);
+    box-shadow: 0 0 0 4px rgba(198, 243, 107, 0.12);
 }
 
 .vault-body input::placeholder {
@@ -229,7 +224,7 @@
 
 .vault-heading h1 {
     font-size: clamp(2.2rem, 6vw, 3.6rem);
-    color: #edf3fb;
+    color: var(--text);
     letter-spacing: -0.05em;
 }
 
@@ -270,9 +265,9 @@
     gap: 6px;
     padding: 26px 16px;
     text-align: center;
-    border: 1.5px dashed rgba(104, 225, 253, 0.3);
+    border: 1.5px dashed rgba(198, 243, 107, 0.3);
     border-radius: 18px;
-    background: rgba(104, 225, 253, 0.03);
+    background: rgba(198, 243, 107, 0.03);
     cursor: pointer;
     transition: border-color var(--transition), background var(--transition);
 }
@@ -301,8 +296,8 @@
 .drop-zone:hover,
 .drop-zone.dragging,
 .drop-zone:focus-within {
-    border-color: rgba(104, 225, 253, 0.7);
-    background: rgba(104, 225, 253, 0.07);
+    border-color: rgba(198, 243, 107, 0.7);
+    background: rgba(198, 243, 107, 0.07);
 }
 
 .file-queue {
@@ -372,7 +367,7 @@
     height: 24px;
     padding: 0 8px;
     border-radius: 999px;
-    background: rgba(104, 225, 253, 0.1);
+    background: rgba(198, 243, 107, 0.1);
     color: var(--primary);
     font-size: 0.78rem;
     font-family: 'JetBrains Mono', monospace;
@@ -546,8 +541,8 @@
     max-width: calc(100% - 32px);
     padding: 12px 18px;
     border-radius: 14px;
-    background: rgba(18, 31, 47, 0.97);
-    border: 1px solid rgba(104, 225, 253, 0.3);
+    background: rgba(22, 25, 30, 0.97);
+    border: 1px solid rgba(198, 243, 107, 0.3);
     color: var(--text);
     font-size: 0.9rem;
     box-shadow: var(--shadow);
@@ -617,4 +612,33 @@
     .icon-btn {
         color: var(--text-soft);
     }
+}
+
+/* ---------------- Theme alignment with the redesigned site ---------------- */
+
+.vault-body .btn-primary {
+    color: var(--primary-ink);
+}
+
+.lock-icon {
+    background: rgba(var(--primary-rgb), 0.1);
+}
+
+.lock-card h1,
+.vault-heading h1 {
+    font-weight: 600;
+}
+
+.vault-heading {
+    gap: 14px;
+}
+
+.vault-heading p {
+    margin-top: 0;
+}
+
+/* icon-padded password field (must come after the generic input rule) */
+.vault-body .input-wrap input {
+    padding-left: 46px;
+    padding-right: 52px;
 }

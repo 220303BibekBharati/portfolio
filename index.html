@@ -3,18 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#050b14">
+    <meta name="theme-color" content="#08090b">
     <meta name="description" content="Cybersecurity professional focused on SOC operations, incident response, cloud security, and secure system design.">
+    <meta property="og:title" content="Bibek Bharati | Cybersecurity Professional">
+    <meta property="og:description" content="SOC • Incident Response • Cloud Security • IoT Security">
+    <meta property="og:image" content="https://bibekbharati.com.np/assets/bibek-bharati.jpg">
     <title>Bibek Bharati | Cybersecurity Professional</title>
-    <link rel="stylesheet" href="style.css">
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="icon" type="image/svg+xml" href="b-icon.svg">
+    <link rel="preload" as="image" href="assets/bibek-bharati.webp" type="image/webp">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a class="skip-link" href="#about">Skip to content</a>
+
     <header id="header">
         <div class="container">
-            <nav class="main-nav">
+            <nav class="main-nav" aria-label="Primary">
                 <a href="#home" class="brand" aria-label="Bibek Bharati home">
                     <span class="brand-mark">B</span>
                     <span class="brand-name">BIBEK.B</span>
@@ -30,7 +39,7 @@
                     <a href="/resources/" class="nav-resources"><i class="fas fa-lock" aria-hidden="true"></i> RESOURCES</a>
                 </div>
 
-                <a href="#contact" class="nav-button">CONTACT</a>
+                <a href="#contact" class="nav-button">CONTACT <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 <button class="hamburger" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav" type="button">
                     <span></span>
                     <span></span>
@@ -41,88 +50,141 @@
     </header>
 
     <main>
+        <!-- ============ HERO ============ -->
         <section class="hero" id="home">
             <div class="hero-grid" aria-hidden="true"></div>
-            <div class="hero-glow hero-glow-left" aria-hidden="true"></div>
-            <div class="hero-glow hero-glow-right" aria-hidden="true"></div>
+            <div class="hero-glow" aria-hidden="true"></div>
 
             <div class="container hero-inner">
                 <div class="hero-copy">
-                    <span class="eyebrow">Cybersecurity Professional</span>
-                    <h1>SECURING SYSTEMS.<br>UNDERSTANDING THREATS.</h1>
+                    <span class="eyebrow"><span class="pulse" aria-hidden="true"></span> Cybersecurity Professional</span>
+                    <h1>
+                        <span class="line">Securing systems.</span>
+                        <span class="line line-accent">Understanding threats.</span>
+                    </h1>
                     <p class="hero-subtitle">Cybersecurity Professional | SOC • Incident Response • Cloud Security • IoT Security</p>
                     <p class="hero-intro">
                         I focus on resilient digital environments, proactive defense strategy, and secure system design—bringing clarity, precision, and technical depth to modern security operations.
                     </p>
 
                     <div class="hero-actions">
-                        <a href="#projects" class="btn btn-primary">View Projects</a>
-                        <a href="Bibek-Bharati-CV.txt" class="btn btn-secondary" download>Download CV</a>
+                        <a href="#projects" class="btn btn-primary">View Projects <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <a href="Bibek-Bharati-CV.txt" class="btn btn-secondary" download><i class="fas fa-download" aria-hidden="true"></i> Download CV</a>
                         <a href="https://github.com/bharatibibek/bharatibibek" target="_blank" rel="noopener" class="btn btn-ghost">
-                            <i class="fab fa-github"></i> GitHub
+                            <i class="fab fa-github" aria-hidden="true"></i> GitHub
                         </a>
                     </div>
                 </div>
 
-                <div class="hero-panel panel-surface">
-                    <div class="panel-header">
+                <!-- ID badge with portrait -->
+                <div class="badge-wrap">
+                    <div class="lanyard" aria-hidden="true"></div>
+                    <figure class="id-badge">
+                        <div class="badge-top">
+                            <span class="badge-clip" aria-hidden="true"></span>
+                            <span class="badge-org">SECURITY ACCESS</span>
+                            <span class="badge-level"><span class="pulse" aria-hidden="true"></span> Active</span>
+                        </div>
+                        <div class="badge-photo">
+                            <picture>
+                                <source srcset="assets/bibek-bharati.webp" type="image/webp">
+                                <img src="assets/bibek-bharati.jpg" alt="Portrait of Bibek Bharati" width="413" height="531" fetchpriority="high">
+                            </picture>
+                            <span class="scan-line" aria-hidden="true"></span>
+                        </div>
+                        <figcaption class="badge-body">
+                            <strong class="badge-name">Bibek Bharati</strong>
+                            <span class="badge-role">Cybersecurity Professional</span>
+                            <dl class="badge-fields">
+                                <div><dt>Focus</dt><dd>SOC · Cloud · IoT</dd></div>
+                                <div><dt>Base</dt><dd>Kathmandu, NP</dd></div>
+                            </dl>
+                            <div class="badge-code" aria-hidden="true">
+                                <span class="barcode"></span>
+                                <span class="badge-id">ID-2026-BB</span>
+                            </div>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ FOCUS TICKER ============ -->
+        <div class="ticker" aria-hidden="true">
+            <div class="ticker-track">
+                <span>SOC Operations</span><i>✦</i><span>Incident Response</span><i>✦</i><span>Cloud Security</span><i>✦</i><span>IoT Security</span><i>✦</i><span>Secure Architecture</span><i>✦</i><span>Threat Detection</span><i>✦</i>
+                <span>SOC Operations</span><i>✦</i><span>Incident Response</span><i>✦</i><span>Cloud Security</span><i>✦</i><span>IoT Security</span><i>✦</i><span>Secure Architecture</span><i>✦</i><span>Threat Detection</span><i>✦</i>
+            </div>
+        </div>
+
+        <!-- ============ THREAT MONITOR ============ -->
+        <section class="monitor" aria-labelledby="monitor-title">
+            <div class="container">
+                <div class="monitor-panel panel-surface reveal">
+                    <div class="monitor-head">
                         <div>
                             <span class="panel-label">System Status</span>
-                            <h2>Threat Monitor</h2>
+                            <h2 id="monitor-title">Threat Monitor</h2>
                         </div>
                         <span class="status-pill"><span class="pulse"></span> Active</span>
                     </div>
 
-                    <div class="terminal-window">
-                        <div class="terminal-toolbar">
-                            <span class="dot dot-red"></span>
-                            <span class="dot dot-yellow"></span>
-                            <span class="dot dot-green"></span>
-                        </div>
-
-                        <div class="terminal-body">
-                            <div class="terminal-line">
-                                <span class="prompt">$</span>
-                                <span class="typed-text"></span>
+                    <div class="monitor-body">
+                        <div class="terminal-window">
+                            <div class="terminal-toolbar">
+                                <span class="dot dot-red"></span>
+                                <span class="dot dot-yellow"></span>
+                                <span class="dot dot-green"></span>
+                                <span class="terminal-title">bibek@soc:~</span>
                             </div>
-                            <div class="terminal-line small">[2026-09-22] posture: elevated</div>
-                            <div class="terminal-line small">[cloud] misconfig key review: 02 findings</div>
-                            <div class="terminal-line small">[iot] device telemetry: nominal</div>
-                            <div class="terminal-line small accent">[incident-response] containment ready</div>
+                            <div class="terminal-body">
+                                <div class="terminal-line">
+                                    <span class="prompt">$</span>
+                                    <span class="typed-text"></span><span class="caret" aria-hidden="true"></span>
+                                </div>
+                                <div class="terminal-line small">[2026-09-22] posture: elevated</div>
+                                <div class="terminal-line small">[cloud] misconfig key review: 02 findings</div>
+                                <div class="terminal-line small">[iot] device telemetry: nominal</div>
+                                <div class="terminal-line small accent">[incident-response] containment ready</div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="signal-grid">
-                        <div class="signal-card">
-                            <span class="signal-kicker">Threat Scan</span>
-                            <strong>94%</strong>
-                            <small>Protected</small>
-                        </div>
-                        <div class="signal-card">
-                            <span class="signal-kicker">Uptime</span>
-                            <strong>99.9</strong>
-                            <small>Stable</small>
-                        </div>
-                        <div class="signal-card">
-                            <span class="signal-kicker">Focus</span>
-                            <strong>Secured</strong>
-                            <small>Design-First</small>
+                        <div class="signal-grid">
+                            <div class="signal-card">
+                                <span class="signal-kicker">Threat Scan</span>
+                                <strong>94%</strong>
+                                <small>Protected</small>
+                                <span class="meter" style="--v: 94%"></span>
+                            </div>
+                            <div class="signal-card">
+                                <span class="signal-kicker">Uptime</span>
+                                <strong>99.9</strong>
+                                <small>Stable</small>
+                                <span class="meter" style="--v: 99.9%"></span>
+                            </div>
+                            <div class="signal-card">
+                                <span class="signal-kicker">Focus</span>
+                                <strong>Secured</strong>
+                                <small>Design-First</small>
+                                <span class="meter" style="--v: 100%"></span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- ============ ABOUT ============ -->
         <section class="section about-section" id="about">
             <div class="container">
-                <div class="section-heading">
-                    <span class="kicker">ABOUT</span>
+                <div class="section-heading reveal">
+                    <span class="kicker"><b>01</b> ABOUT</span>
                     <h2>Security-first thinking for modern systems.</h2>
                 </div>
 
                 <div class="about-layout">
-                    <div class="about-intro panel-surface">
-                        <p>
+                    <div class="about-intro reveal">
+                        <p class="lead">
                             I am a cybersecurity-focused professional with a strong interest in defending systems, analyzing threats, and building secure digital experiences that are both resilient and practical.
                         </p>
                         <p>
@@ -131,42 +193,55 @@
                     </div>
 
                     <div class="about-stack">
-                        <article class="info-card panel-surface">
-                            <span class="meta-label">EDUCATION</span>
-                            <h3>MSc Cyber Security Management</h3>
+                        <article class="info-card panel-surface reveal">
+                            <span class="info-icon"><i class="fas fa-graduation-cap"></i></span>
+                            <div>
+                                <span class="meta-label">EDUCATION</span>
+                                <h3>MSc Cyber Security Management</h3>
+                            </div>
                         </article>
-                        <article class="info-card panel-surface">
-                            <span class="meta-label">BACKGROUND</span>
-                            <h3>Cyber Security & Ethical Hacking</h3>
+                        <article class="info-card panel-surface reveal">
+                            <span class="info-icon"><i class="fas fa-user-shield"></i></span>
+                            <div>
+                                <span class="meta-label">BACKGROUND</span>
+                                <h3>Cyber Security &amp; Ethical Hacking</h3>
+                            </div>
                         </article>
-                        <article class="info-card panel-surface" id="focus">
-                            <span class="meta-label">FOCUS</span>
-                            <h3>SOC • Cloud Security • IoT Security • Secure Architecture</h3>
+                        <article class="info-card panel-surface reveal" id="focus">
+                            <span class="info-icon"><i class="fas fa-crosshairs"></i></span>
+                            <div>
+                                <span class="meta-label">FOCUS</span>
+                                <h3>SOC • Cloud Security • IoT Security • Secure Architecture</h3>
+                            </div>
                         </article>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- ============ LABS ============ -->
         <section class="section labs-section" id="labs">
             <div class="container">
-                <div class="section-heading">
-                    <span class="kicker">LABS</span>
+                <div class="section-heading reveal">
+                    <span class="kicker"><b>02</b> LABS</span>
                     <h2>Focused practice across real-world attack surfaces.</h2>
                 </div>
 
                 <div class="lab-grid">
-                    <article class="lab-card panel-surface">
+                    <article class="lab-card panel-surface reveal">
+                        <span class="lab-num">/01</span>
                         <div class="lab-icon"><i class="fas fa-network-wired"></i></div>
                         <h3>Threat Detection</h3>
                         <p>Monitoring, triage, and analysis of suspicious activity with a focus on operational clarity.</p>
                     </article>
-                    <article class="lab-card panel-surface">
+                    <article class="lab-card panel-surface reveal">
+                        <span class="lab-num">/02</span>
                         <div class="lab-icon"><i class="fas fa-cloud"></i></div>
                         <h3>Cloud Security</h3>
                         <p>Reviewing misconfigurations, identity protection, and cloud exposure patterns.</p>
                     </article>
-                    <article class="lab-card panel-surface">
+                    <article class="lab-card panel-surface reveal">
+                        <span class="lab-num">/03</span>
                         <div class="lab-icon"><i class="fas fa-microchip"></i></div>
                         <h3>IoT Security</h3>
                         <p>Assessing connected-device behavior, weak access paths, and secure communication design.</p>
@@ -175,15 +250,16 @@
             </div>
         </section>
 
+        <!-- ============ PROJECTS ============ -->
         <section class="section projects-section" id="projects">
             <div class="container">
-                <div class="section-heading">
-                    <span class="kicker">PROJECTS</span>
+                <div class="section-heading reveal">
+                    <span class="kicker"><b>03</b> PROJECTS</span>
                     <h2>Selected work across security and digital product delivery.</h2>
                 </div>
 
                 <div class="projects-grid">
-                    <article class="project-card panel-surface">
+                    <article class="project-card panel-surface reveal">
                         <div class="project-visual visual-one"><i class="fas fa-laptop-code"></i></div>
                         <div class="project-body">
                             <div class="project-topline">
@@ -201,7 +277,7 @@
                         </div>
                     </article>
 
-                    <article class="project-card panel-surface">
+                    <article class="project-card panel-surface reveal">
                         <div class="project-visual visual-two"><i class="fas fa-shopping-cart"></i></div>
                         <div class="project-body">
                             <div class="project-topline">
@@ -219,7 +295,7 @@
                         </div>
                     </article>
 
-                    <article class="project-card panel-surface">
+                    <article class="project-card panel-surface reveal">
                         <div class="project-visual visual-three"><i class="fas fa-shield-alt"></i></div>
                         <div class="project-body">
                             <div class="project-topline">
@@ -240,30 +316,27 @@
             </div>
         </section>
 
+        <!-- ============ EDUCATION + CERTIFICATION ============ -->
         <section class="section education-section" id="education">
             <div class="container">
-                <div class="section-heading">
-                    <span class="kicker">EDUCATION</span>
+                <div class="section-heading reveal">
+                    <span class="kicker"><b>04</b> EDUCATION</span>
                     <h2>Academic foundation with a practical security lens.</h2>
                 </div>
 
-                <div class="timeline reveal-group">
+                <div class="timeline">
                     <article class="timeline-item current reveal">
+                        <span class="timeline-date">2026 — 2027</span>
                         <div class="timeline-card panel-surface">
-                            <div class="timeline-meta">
-                                <span class="timeline-date">2026 — 2027</span>
-                                <span class="timeline-badge">Current programme</span>
-                            </div>
+                            <span class="timeline-badge">Current programme</span>
                             <h3>MSc Cyber Security Management</h3>
                             <p class="timeline-institute">Coventry University</p>
                         </div>
                     </article>
 
                     <article class="timeline-item completed reveal">
+                        <span class="timeline-date">2022 — 2025</span>
                         <div class="timeline-card panel-surface">
-                            <div class="timeline-meta">
-                                <span class="timeline-date">2022 — 2025</span>
-                            </div>
                             <h3>BSc Cyber Security &amp; Ethical Hacking</h3>
                             <p class="timeline-institute">Softwarica College of IT &amp; E-Commerce / Coventry University</p>
                         </div>
@@ -274,12 +347,12 @@
 
         <section class="section certification-section" id="certifications">
             <div class="container">
-                <div class="section-heading narrow">
-                    <span class="kicker">CERTIFICATION</span>
+                <div class="section-heading reveal">
+                    <span class="kicker"><b>05</b> CERTIFICATION</span>
                     <h2>Professional recognition in cybersecurity practice.</h2>
                 </div>
 
-                <div class="cert-card panel-surface">
+                <div class="cert-card panel-surface reveal">
                     <div class="cert-icon"><i class="fas fa-certificate"></i></div>
                     <div class="cert-body">
                         <div>
@@ -287,53 +360,56 @@
                             <h3>Ethical Hacker</h3>
                         </div>
                         <div class="cert-meta">
-                            <span>Issued: Apr 04, 2025</span>
-                            <span>70 total hours</span>
-                            <span class="complete">Completed</span>
+                            <span><i class="far fa-calendar"></i> Issued: Apr 04, 2025</span>
+                            <span><i class="far fa-clock"></i> 70 total hours</span>
+                            <span class="complete"><i class="fas fa-circle-check"></i> Completed</span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- ============ CONTACT ============ -->
         <section class="section contact-section" id="contact">
             <div class="container contact-layout">
-                <div class="contact-copy">
-                    <span class="kicker">CONTACT</span>
+                <div class="contact-copy reveal">
+                    <span class="kicker"><b>06</b> CONTACT</span>
                     <h2>Let’s build secure systems that people can trust.</h2>
                     <p>Open to collaborations, security-focused product work, and meaningful opportunities where thoughtful design and technical rigor matter.</p>
+
+                    <div class="social-links">
+                        <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://github.com/bharatibibek/bharatibibek" target="_blank" rel="noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="https://bibekbharati.com.np/" target="_blank" rel="noreferrer" aria-label="Portfolio"><i class="fas fa-globe"></i></a>
+                    </div>
                 </div>
 
                 <div class="contact-list">
-                    <div class="contact-item panel-surface">
+                    <a class="contact-item panel-surface reveal" href="mailto:bharatibibek66@gmail.com">
                         <i class="fas fa-envelope"></i>
                         <div>
-                            <label>Email</label>
-                            <a href="mailto:bharatibibek66@gmail.com">bharatibibek66@gmail.com</a>
+                            <span class="contact-label">Email</span>
+                            <span class="contact-value">bharatibibek66@gmail.com</span>
                         </div>
-                    </div>
+                        <i class="fas fa-arrow-up-right-from-square contact-go" aria-hidden="true"></i>
+                    </a>
 
-                    <div class="contact-item panel-surface">
+                    <a class="contact-item panel-surface reveal" href="tel:+9779866525821">
                         <i class="fas fa-phone"></i>
                         <div>
-                            <label>Phone</label>
-                            <a href="tel:+9779866525821">(+977) 9866525821</a>
+                            <span class="contact-label">Phone</span>
+                            <span class="contact-value">(+977) 9866525821</span>
                         </div>
-                    </div>
+                        <i class="fas fa-arrow-up-right-from-square contact-go" aria-hidden="true"></i>
+                    </a>
 
-                    <div class="contact-item panel-surface">
+                    <div class="contact-item panel-surface reveal">
                         <i class="fas fa-map-marker-alt"></i>
                         <div>
-                            <label>Location</label>
-                            <span>Kathmandu, Nepal</span>
+                            <span class="contact-label">Location</span>
+                            <span class="contact-value">Kathmandu, Nepal</span>
                         </div>
                     </div>
-                </div>
-
-                <div class="social-links">
-                    <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="https://github.com/bharatibibek/bharatibibek" target="_blank" rel="noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                    <a href="https://bibekbharati.com.np/" target="_blank" rel="noreferrer" aria-label="Portfolio"><i class="fas fa-globe"></i></a>
                 </div>
             </div>
         </section>
@@ -341,7 +417,9 @@
 
     <footer class="footer">
         <div class="container footer-content">
+            <span class="footer-brand"><span class="brand-mark">B</span> Bibek Bharati</span>
             <p>&copy; <span id="year"></span> Bibek Bharati. All rights reserved.</p>
+            <a href="#home" class="to-top" aria-label="Back to top"><i class="fas fa-arrow-up"></i></a>
         </div>
     </footer>
 

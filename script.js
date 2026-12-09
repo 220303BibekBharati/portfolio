@@ -113,23 +113,15 @@ function initTyping() {
 
 function initParallax() {
     const hero = document.querySelector('.hero');
-    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!hero) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)').matches) return;
 
     hero.addEventListener('pointermove', (event) => {
         const rect = hero.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-
-        const glowLeft = hero.querySelector('.hero-glow-left');
-        const glowRight = hero.querySelector('.hero-glow-right');
-
-        if (glowLeft) {
-            glowLeft.style.transform = `translate(${(x - 0.5) * 26}px, ${(y - 0.5) * 18}px)`;
-        }
-
-        if (glowRight) {
-            glowRight.style.transform = `translate(${(x - 0.5) * -22}px, ${(y - 0.5) * -14}px)`;
-        }
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        hero.style.setProperty('--mx', `${x * 40}px`);
+        hero.style.setProperty('--my', `${y * 30}px`);
     });
 }
 
@@ -149,21 +141,28 @@ function initRevealAnimations() {
     const revealItems = document.querySelectorAll('.reveal');
     if (!revealItems.length) return;
 
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.18 });
+    // small stagger for items that share a parent (cards in a grid)
+    revealItems.forEach((item) => {
+        const siblings = [...item.parentElement.children].filter((el) => el.classList.contains('reveal'));
+        const index = siblings.indexOf(item);
+        if (index > 0) item.style.transitionDelay = `${Math.min(index, 4) * 80}ms`;
+    });
 
-        revealItems.forEach((item) => observer.observe(item));
+    if (!('IntersectionObserver' in window)) {
+        revealItems.forEach((item) => item.classList.add('visible'));
         return;
     }
 
-    revealItems.forEach((item) => item.classList.add('visible'));
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealItems.forEach((item) => observer.observe(item));
 }
 
 window.addEventListener('load', () => {
@@ -172,7 +171,8 @@ window.addEventListener('load', () => {
     initTyping();
     initParallax();
     initYear();
-    initRevealAnimations();
 });
+
+initRevealAnimations();
 
 initNavBehaviour();
