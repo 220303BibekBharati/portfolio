@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#08090b">
+    <meta name="description" content="{{TITLE}} — research by Bibek Bharati ({{TOPIC}}).">
+    <meta property="og:title" content="{{TITLE}}">
+    <meta property="og:description" content="Research by Bibek Bharati · {{TOPIC}}">
+    <meta property="og:image" content="https://bibekbharati.com.np/assets/bibek-bharati.jpg">
+    <title>{{TITLE}} | Bibek Bharati</title>
+    <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=20261209c">
+    <link rel="stylesheet" href="/vault.css?v=20261209c">
+</head>
+<body class="vault-body reader-body">
+    <header class="reader-bar">
+        <a href="/resources/" class="reader-back" aria-label="Back to library">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Library</span>
+        </a>
+
+        <div class="reader-heading">
+            <div class="reader-meta">
+                <span class="reader-topic"><i class="fas fa-folder" aria-hidden="true"></i> {{TOPIC}}</span>
+                <span class="reader-details" id="reader-details"></span>
+            </div>
+            <h1 class="reader-title">{{TITLE}}</h1>
+        </div>
+
+        <div class="reader-actions">
+            <button type="button" class="reader-btn zoom-btn" id="zoom-btn" aria-pressed="false" title="Show pages at full size">
+                <i class="fas fa-magnifying-glass-plus" aria-hidden="true"></i><span>Zoom</span>
+            </button>
+            <button type="button" class="reader-btn" id="share-btn" title="Share link">
+                <i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span>
+            </button>
+            <button type="button" class="reader-btn hide-sm" id="download-btn" title="Download HTML">
+                <i class="fas fa-download" aria-hidden="true"></i><span>Download</span>
+            </button>
+            <a class="reader-btn" id="full-btn" href="#" target="_blank" rel="noopener" title="Open full screen">
+                <i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>Full screen</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="reader-stage">
+        <div class="reader-loading" id="reader-loading" aria-hidden="true">
+            <span class="pulse"></span> Loading document…
+        </div>
+        <div class="reader-scroll" id="reader-scroll">
+            <iframe id="reader-frame"
+                    title="{{TITLE}}"
+                    sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
+                    referrerpolicy="same-origin"></iframe>
+        </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script id="doc-data" type="application/json">{{DATA}}</script>
+    <script src="/resources/reader.js?v=20261209c"></script>
+</body>
+</html>

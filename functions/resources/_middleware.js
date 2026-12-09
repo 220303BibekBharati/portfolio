@@ -72,6 +72,10 @@ export async function onRequest(context) {
             return viewDoc(path.slice('/view/'.length), env);
         }
 
+        if (path.startsWith('/read/')) {
+            return readerPage(context, path.slice('/read/'.length));
+        }
+
         if (path === '/api/login') {
             if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
             return login(request, env);
@@ -307,6 +311,7 @@ async function listDocs(env) {
             docs.push({
                 id,
                 url: `/resources/view/${id}`,
+                readUrl: `/resources/read/${id}`,
                 title: m.title || id.split('/')[1],
                 topic: m.topic || topicSlug,
                 topicSlug,
@@ -379,14 +384,59 @@ async function remove(request, env) {
     return json({ ok: true });
 }
 
-async function viewDoc(id, env) {
+function parseDocId(raw) {
     let decoded = '';
     try {
-        decoded = decodeURIComponent(id).replace(/\/+$/, '');
+        decoded = decodeURIComponent(raw).replace(/\/+$/, '');
     } catch {
-        decoded = '';
+        return null;
     }
-    if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(decoded) || !env.RESOURCES_KV) {
+    return /^[a-z0-9-]+\/[a-z0-9-]+$/.test(decoded) ? decoded : null;
+}
+
+// Branded reader around a document: site header, title, actions, and the doc in a sandboxed frame.
+async function readerPage(context, raw) {
+    const { request, env } = context;
+    const id = parseDocId(raw);
+    let meta = null;
+    if (id && env.RESOURCES_KV) {
+        const found = await env.RESOURCES_KV.list({ prefix: DOC_PREFIX + id, limit: 10 });
+        const key = found.keys.find(k => k.name === DOC_PREFIX + id);
+        if (key) meta = key.metadata || {};
+    }
+    if (!meta) {
+        return new Response(null, { status: 302, headers: { Location: '/resources/', ...PUBLIC_HEADERS } });
+    }
+
+    const tpl = await env.ASSETS.fetch(new URL('/resources/reader', request.url));
+    if (!tpl.ok) return new Response('Reader unavailable', { status: 500, headers: PUBLIC_HEADERS });
+
+    const data = {
+        id,
+        title: meta.title || id.split('/')[1],
+        topic: meta.topic || id.split('/')[0],
+        size: meta.size || 0,
+        uploaded: meta.uploaded || null,
+        src: `/resources/view/${id}`,
+        readUrl: `/resources/read/${id}`,
+    };
+    const html = (await tpl.text())
+        .replaceAll('{{TITLE}}', () => escapeHtml(data.title))
+        .replaceAll('{{TOPIC}}', () => escapeHtml(data.topic))
+        .replace('{{DATA}}', () => JSON.stringify(data).replace(/</g, '\\u003c'));
+
+    return new Response(html, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', ...PUBLIC_HEADERS },
+    });
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function viewDoc(id, env) {
+    const decoded = parseDocId(id);
+    if (!decoded || !env.RESOURCES_KV) {
         return new Response('Not found', { status: 404, headers: PUBLIC_HEADERS });
     }
     const html = await env.RESOURCES_KV.get(DOC_PREFIX + decoded, 'text');

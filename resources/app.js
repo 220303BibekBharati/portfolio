@@ -106,7 +106,7 @@
                     <ul class="doc-list">
                         ${g.items.map((d) => `
                             <li class="doc-row">
-                                <a class="doc-main" href="${esc(d.url)}" target="_blank" rel="noopener">
+                                <a class="doc-main" href="${esc(d.readUrl || d.url)}">
                                     <i class="fas fa-file-lines"></i>
                                     <span class="doc-text">
                                         <span class="doc-title">${esc(d.title)}</span>
@@ -114,7 +114,7 @@
                                     </span>
                                 </a>
                                 <div class="doc-actions">
-                                    <button type="button" class="icon-btn" data-copy="${esc(d.url)}" aria-label="Copy link to ${esc(d.title)}" title="Copy link"><i class="fas fa-link"></i></button>
+                                    <button type="button" class="icon-btn" data-copy="${esc(d.readUrl || d.url)}" aria-label="Copy link to ${esc(d.title)}" title="Copy link"><i class="fas fa-link"></i></button>
                                     ${isOwnerPage ? `<button type="button" class="icon-btn danger" data-delete="${esc(d.id)}" data-title="${esc(d.title)}" aria-label="Delete ${esc(d.title)}" title="Delete"><i class="fas fa-trash"></i></button>` : ''}
                                 </div>
                             </li>`).join('')}
