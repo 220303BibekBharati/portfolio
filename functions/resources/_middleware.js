@@ -181,6 +181,9 @@ export async function onRequest(context) {
             return blogApi(context, path.slice('/api/blog/'.length), url);
         }
 
+        // The raw login and studio files are never served directly: only through the routes above/below.
+        if (/^\/lock(\.html)?\/?$/i.test(path)) return notFound();
+
         // Owner studio: blog editor + resource uploads. To anyone else it simply doesn't exist (404);
         // the only way in is the password screen at the private login link.
         if (path === '/studio' || path === '/studio/' || path === '/studio.html' || path.startsWith('/studio/')) {
@@ -802,7 +805,7 @@ async function lockedPage(context, status) {
     let body = null;
     try {
         if (env.ASSETS) {
-            const res = await env.ASSETS.fetch(new URL('/locked', request.url));
+            const res = await env.ASSETS.fetch(new URL('/resources/lock', request.url));
             if (res.ok) body = await res.text();
         }
     } catch { /* fall through to inline page */ }
