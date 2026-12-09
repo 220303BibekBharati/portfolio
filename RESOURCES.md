@@ -29,8 +29,14 @@ Server code: `functions/resources/_middleware.js`.
 
 ## Studio (blog + resources in one place)
 
-Open **https://bibekbharati.com.np/admin** and sign in with the owner password. To anyone who is not signed in,
-`/resources/studio` returns "page not found".
+The login screen is hidden. It only exists at a private link:
+
+    https://bibekbharati.com.np/resources/login/<ADMIN_PATH>
+
+where `ADMIN_PATH` is a secret you set in Cloudflare (16–128 letters, numbers, `-` or `_`). `/admin`,
+`/resources/admin` and every other URL show "page not found", and the login API also requires the key.
+If `ADMIN_PATH` is missing or shorter than 16 characters, no login page exists at all.
+Changing `ADMIN_PATH` (then redeploying) instantly retires the old link.
 
 - **Blog tab** — write or paste a post in Markdown (or import a `.md`, `.txt` or `.html` file). It is
   turned into the blog design automatically: `# Title`, an `*date | tags*` line, `##` numbered sections

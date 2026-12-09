@@ -71,7 +71,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'same-origin',
-                    body: JSON.stringify({ password: input.value })
+                    body: JSON.stringify({ password: input.value, key: (location.pathname.split('/resources/login/')[1] || '').replace(/\/+$/, '') })
                 }).then(function (res) {
                     if (res.ok) {
                         // Signed in: open the studio (or reload the studio if that's where we are).

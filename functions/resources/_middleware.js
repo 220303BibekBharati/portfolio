@@ -9,6 +9,9 @@
  *   RESOURCES_PASSWORD   (secret)  owner password
  *   SESSION_SECRET       (secret, optional) extra random string to sign the login cookie
  *   RESOURCES_KV         (binding) KV namespace for documents, blog posts + login throttling
+ *   ADMIN_PATH           (secret) private login key, 16+ letters/numbers. The password screen only
+ *                        exists at /resources/login/<ADMIN_PATH>; every other login URL is a 404, and
+ *                        the login API also requires the key. Not set = nobody can open a login page.
  *
  * Studio:     /resources/studio (owner only) is one page to write blog posts and upload resources.
  *             Blog posts are stored as Markdown under "post:<slug>" and rendered by lib/blog-render.js;
@@ -179,7 +182,7 @@ export async function onRequest(context) {
         }
 
         // Owner studio: blog editor + resource uploads. To anyone else it simply doesn't exist (404);
-        // the only way in is the password screen at /admin.
+        // the only way in is the password screen at the private login link.
         if (path === '/studio' || path === '/studio/' || path === '/studio.html' || path.startsWith('/studio/')) {
             if (configProblem(env) || !(await isOwner(request, env))) return notFound();
             const res = await env.ASSETS.fetch(new URL('/resources/studio', request.url));
@@ -187,13 +190,16 @@ export async function onRequest(context) {
             return ownerPage(await res.text(), 200);
         }
 
-        // Owner login entry point: shows the password screen, or goes to the studio.
-        if (path === '/admin' || path.startsWith('/admin/')) {
-            const problem = configProblem(env);
-            if (!problem && await isOwner(request, env)) {
+        // Private login link: /resources/login/<ADMIN_PATH>. Wrong or missing key = "page not found",
+        // exactly like any URL that doesn't exist, so the login screen can't be discovered.
+        if (path === '/login' || path.startsWith('/login/') || path === '/admin' || path.startsWith('/admin/')) {
+            const owner = !configProblem(env) && await isOwner(request, env);
+            if (owner) {
                 return new Response(null, { status: 303, headers: { Location: '/resources/studio', ...PRIVATE_HEADERS } });
             }
-            return lockedPage(context, problem ? 503 : 401);
+            const key = path.startsWith('/login/') ? path.slice('/login/'.length).replace(/\/+$/, '') : '';
+            if (configProblem(env) || !adminKeyMatches(key, env)) return notFound();
+            return lockedPage(context, 401);
         }
 
         if (path.startsWith('/api/')) return json({ error: 'Not found' }, 404);
@@ -370,6 +376,14 @@ async function isStaticPost(context, slug) {
    Security: session epoch, sign-in log
    ========================================================= */
 
+function adminKeyMatches(given, env) {
+    const actual = String(env.ADMIN_PATH || '');
+    if (!/^[A-Za-z0-9_-]{16,128}$/.test(actual)) return false; // not set or too short: no login at all
+    let decoded = '';
+    try { decoded = decodeURIComponent(String(given || '')); } catch { return false; }
+    return constantTimeEqual(decoded.padEnd(actual.length, '\u0000').slice(0, 256), actual) && decoded.length === actual.length;
+}
+
 async function sessionEpoch(env) {
     return (await env.RESOURCES_KV.get('auth:epoch')) || '0';
 }
@@ -405,6 +419,7 @@ async function securityInfo(request, env) {
         sessionHours: SESSION_SECONDS / 3600,
         lockout: { freeAttempts: IP_FREE_ATTEMPTS, firstLockMinutes: IP_BASE_LOCK_SECONDS / 60, globalPerHour: GLOBAL_MAX_FAILURES },
         sessionSecretSet: Boolean(env.SESSION_SECRET),
+        adminKeySet: /^[A-Za-z0-9_-]{16,128}$/.test(String(env.ADMIN_PATH || '')),
         passwordStrong: String(env.RESOURCES_PASSWORD || '').length >= 16,
     });
 }
@@ -439,14 +454,18 @@ async function login(request, env) {
     }
 
     let password = '';
+    let key = '';
     try {
         const raw = await request.text();
         if (raw.length > MAX_PASSWORD_CHARS + 64) return json({ error: 'Bad request' }, 400);
         const body = JSON.parse(raw);
         password = typeof body.password === 'string' ? body.password : '';
+        key = typeof body.key === 'string' ? body.key : '';
     } catch {
         return json({ error: 'Bad request' }, 400);
     }
+    // Without the private login key the login endpoint behaves as if it doesn't exist.
+    if (!adminKeyMatches(key, env)) return notFound();
 
     const ok = password.length > 0 && password.length <= MAX_PASSWORD_CHARS &&
         await safeEqual(password, env.RESOURCES_PASSWORD, env);

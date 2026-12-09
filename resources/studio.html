@@ -409,8 +409,8 @@ Your paragraphs…"></textarea>
                 body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body
             }).then(function (res) {
                 if (res.status === 401) {
-                    toast('Your session ended. Your text is kept on this device — sign in again…', 'err');
-                    setTimeout(function () { location.href = '/admin'; }, 1800);
+                    toast('Your session ended. Your text is kept on this device — sign in again with your private login link.', 'err');
+                    setTimeout(function () { location.href = '/resources/'; }, 2500);
                     throw new Error('Signed out');
                 }
                 if (opts.raw) {
@@ -972,7 +972,8 @@ Your paragraphs…"></textarea>
         function loadSecurity() {
             api('security').then(function (d) {
                 var checks = [
-                    [true, 'Studio is invisible to visitors (shows “page not found”); only the password screen at /admin is public.'],
+                    [d.adminKeySet, d.adminKeySet ? 'Login screen is hidden: it only exists at your private login link; /admin and every other login URL show “page not found”.' : 'ADMIN_PATH is not set, so the login screen is switched off for everyone (including you, after this session ends). Add it in Cloudflare.'],
+                    [true, 'Studio is invisible to visitors (shows “page not found”).'],
                     [true, 'Login cookie is HttpOnly, Secure, SameSite=Strict and signed (HMAC-SHA256); scripts cannot read it.'],
                     [true, 'Sessions expire after ' + d.sessionHours + ' hours; the studio also locks itself after 30 minutes without activity.'],
                     [true, 'Wrong passwords: locked out after ' + d.lockout.freeAttempts + ' tries for ' + d.lockout.firstLockMinutes + ' min (doubling each time); all logins pause after ' + d.lockout.globalPerHour + ' failures per hour.'],
@@ -992,7 +993,7 @@ Your paragraphs…"></textarea>
             if (!confirm('Sign out on every device, including this one?')) return;
             api('security/logout-all', { method: 'POST', json: {} }).then(function () {
                 state.dirty = false;
-                location.href = '/admin';
+                location.href = '/resources/';
             }).catch(function (err) { toast(err.message, 'err'); });
         });
 
@@ -1007,8 +1008,8 @@ Your paragraphs…"></textarea>
             if (state.dirty) markDirty(); // keep a copy of unsaved text on this device
             state.dirty = false;
             fetch('/resources/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function () {
-                location.href = '/admin';
-            }, function () { location.href = '/admin'; });
+                location.href = '/resources/';
+            }, function () { location.href = '/resources/'; });
         }, 30000);
 
         /* ---------------- start ---------------- */
