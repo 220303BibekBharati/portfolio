@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#050b14">
+    <title>Resources · Locked | Bibek Bharati</title>
+    <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/vault.css">
+</head>
+<body class="vault-body" data-state="locked">
+    <main class="lock-screen">
+        <div class="hero-grid" aria-hidden="true"></div>
+
+        <section class="lock-card panel-surface" aria-labelledby="lock-title">
+            <a href="/" class="brand lock-brand" aria-label="Back to portfolio">
+                <span class="brand-mark">B</span>
+                <span class="brand-name">BIBEK.B</span>
+            </a>
+
+            <div class="lock-icon"><i class="fas fa-lock"></i></div>
+            <span class="kicker">PRIVATE</span>
+            <h1 id="lock-title">Resources are locked.</h1>
+
+            <p class="lock-copy when-locked">This research library is private. Enter the access password to continue.</p>
+            <p class="lock-copy when-unconfigured">This area hasn't been set up yet. The owner needs to add a <code>RESOURCES_PASSWORD</code> secret in Cloudflare Pages.</p>
+
+            <form class="lock-form when-locked" id="lock-form" autocomplete="on">
+                <label for="password" class="sr-only">Password</label>
+                <div class="input-wrap">
+                    <i class="fas fa-key" aria-hidden="true"></i>
+                    <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required autofocus>
+                    <button type="button" class="toggle-visibility" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                </div>
+                <button type="submit" class="btn btn-primary lock-submit">
+                    <span>Unlock</span> <i class="fas fa-arrow-right"></i>
+                </button>
+                <p class="lock-error" role="alert" aria-live="polite"></p>
+            </form>
+
+            <a href="/" class="lock-back"><i class="fas fa-arrow-left"></i> Back to portfolio</a>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var form = document.getElementById('lock-form');
+            var input = document.getElementById('password');
+            var error = document.querySelector('.lock-error');
+            var submit = document.querySelector('.lock-submit');
+            var toggle = document.querySelector('.toggle-visibility');
+
+            toggle.addEventListener('click', function () {
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                toggle.innerHTML = show ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+            });
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                error.textContent = '';
+                submit.disabled = true;
+                submit.classList.add('is-loading');
+
+                fetch('/resources/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ password: input.value })
+                }).then(function (res) {
+                    if (res.ok) {
+                        // Reload the page that was requested; it's now unlocked.
+                        var here = location.pathname.indexOf('/resources') === 0 ? location.href : '/resources/';
+                        location.replace(here);
+                        return;
+                    }
+                    return res.json().catch(function () { return {}; }).then(function (data) {
+                        throw new Error(data.error || 'Unable to unlock');
+                    });
+                }).catch(function (err) {
+                    error.textContent = err.message;
+                    input.select();
+                    submit.disabled = false;
+                    submit.classList.remove('is-loading');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

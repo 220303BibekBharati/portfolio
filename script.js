@@ -13,19 +13,43 @@ function initNavBehaviour() {
 
     if (!nav) return;
 
+    const setOpen = (open) => {
+        nav.classList.toggle('active', open);
+        if (menuBtn) {
+            menuBtn.classList.toggle('open', open);
+            menuBtn.setAttribute('aria-expanded', String(open));
+            menuBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+        }
+    };
+
     navLinks.forEach(link => {
-        link.addEventListener('click', () => nav.classList.remove('active'));
+        link.addEventListener('click', () => setOpen(false));
     });
 
     if (navButton) {
-        navButton.addEventListener('click', () => nav.classList.remove('active'));
+        navButton.addEventListener('click', () => setOpen(false));
     }
 
     if (menuBtn) {
-        menuBtn.addEventListener('click', () => {
-            nav.classList.toggle('active');
+        menuBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setOpen(!nav.classList.contains('active'));
         });
     }
+
+    // Close the mobile menu when tapping outside it, pressing Escape, or resizing to desktop.
+    document.addEventListener('click', (event) => {
+        if (nav.classList.contains('active') && !nav.contains(event.target)) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setOpen(false);
+    });
+
+    const desktop = window.matchMedia('(min-width: 1101px)');
+    const onDesktop = (event) => { if (event.matches) setOpen(false); };
+    if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
+    else if (desktop.addListener) desktop.addListener(onDesktop); // older Safari / iOS
 }
 
 function setActiveLink() {
