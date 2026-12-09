@@ -1946,3 +1946,10 @@ a.contact-item:hover .contact-go {
         transform: none;
     }
 }
+
+/* The header's CONTACT button covers wide screens; the menu link is only needed in the phone menu. */
+@media (min-width: 1101px) {
+    .nav-links a.nav-contact {
+        display: none;
+    }
+}
