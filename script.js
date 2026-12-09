@@ -1,13 +1,16 @@
 const header = document.getElementById('header');
-const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+const navLinks = document.querySelectorAll('.nav-links a');
 
 function handleScroll() {
-    if (header) header.classList.toggle('scrolled', window.scrollY > 12);
+    if (!header) return;
+    header.classList.toggle('scrolled', window.scrollY > 20);
 }
 
 function initNavBehaviour() {
     const nav = document.querySelector('.nav-links');
     const menuBtn = document.querySelector('.hamburger');
+    const navButton = document.querySelector('.nav-button');
+
     if (!nav) return;
 
     const setOpen = (open) => {
@@ -19,7 +22,13 @@ function initNavBehaviour() {
         }
     };
 
-    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+
+    if (navButton) {
+        navButton.addEventListener('click', () => setOpen(false));
+    }
 
     if (menuBtn) {
         menuBtn.addEventListener('click', (event) => {
@@ -28,6 +37,7 @@ function initNavBehaviour() {
         });
     }
 
+    // Close the mobile menu when tapping outside it, pressing Escape, or resizing to desktop.
     document.addEventListener('click', (event) => {
         if (nav.classList.contains('active') && !nav.contains(event.target)) setOpen(false);
     });
@@ -39,30 +49,107 @@ function initNavBehaviour() {
     const desktop = window.matchMedia('(min-width: 1101px)');
     const onDesktop = (event) => { if (event.matches) setOpen(false); };
     if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
-    else if (desktop.addListener) desktop.addListener(onDesktop);
+    else if (desktop.addListener) desktop.addListener(onDesktop); // older Safari / iOS
 }
 
 function setActiveLink() {
-    const sections = document.querySelectorAll('main section[id]');
-    let currentId = '';
-    sections.forEach((section) => {
-        if (window.scrollY >= section.offsetTop - 160) currentId = section.id;
+    const sections = document.querySelectorAll('section[id]');
+    let currentId = 'home';
+
+    sections.forEach(section => {
+        const top = section.offsetTop - 140;
+        if (window.scrollY >= top) {
+            currentId = section.getAttribute('id');
+        }
     });
-    navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`));
+
+    navLinks.forEach(link => {
+        const isActive = link.getAttribute('href') === `#${currentId}`;
+        link.classList.toggle('active', isActive);
+    });
 }
 
-function initRevealAnimations() {
-    const items = document.querySelectorAll('.reveal');
-    if (!items.length) return;
+function initTyping() {
+    const typedText = document.querySelector('.typed-text');
+    if (!typedText) return;
 
-    items.forEach((item) => {
+    const phrases = [
+        'soc.analysis --mode active',
+        'incident.response --status ready',
+        'cloud.audit --review critical',
+        'iot.security --scan stable'
+    ];
+
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    const tick = () => {
+        const current = phrases[phraseIndex];
+
+        if (!deleting) {
+            charIndex += 1;
+            typedText.textContent = current.slice(0, charIndex);
+            if (charIndex >= current.length) {
+                deleting = true;
+                setTimeout(tick, 1300);
+                return;
+            }
+        } else {
+            charIndex -= 1;
+            typedText.textContent = current.slice(0, charIndex);
+            if (charIndex <= 0) {
+                deleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+            }
+        }
+
+        const speed = deleting ? 32 : 90;
+        setTimeout(tick, speed);
+    };
+
+    setTimeout(tick, 700);
+}
+
+function initParallax() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)').matches) return;
+
+    hero.addEventListener('pointermove', (event) => {
+        const rect = hero.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        hero.style.setProperty('--mx', `${x * 40}px`);
+        hero.style.setProperty('--my', `${y * 30}px`);
+    });
+}
+
+function initYear() {
+    const year = document.getElementById('year');
+    if (year) {
+        year.textContent = new Date().getFullYear();
+    }
+}
+
+window.addEventListener('scroll', () => {
+    handleScroll();
+    setActiveLink();
+});
+
+function initRevealAnimations() {
+    const revealItems = document.querySelectorAll('.reveal');
+    if (!revealItems.length) return;
+
+    // small stagger for items that share a parent (cards in a grid)
+    revealItems.forEach((item) => {
         const siblings = [...item.parentElement.children].filter((el) => el.classList.contains('reveal'));
         const index = siblings.indexOf(item);
-        if (index > 0) item.style.transitionDelay = `${Math.min(index, 4) * 70}ms`;
+        if (index > 0) item.style.transitionDelay = `${Math.min(index, 4) * 80}ms`;
     });
 
     if (!('IntersectionObserver' in window)) {
-        items.forEach((item) => item.classList.add('visible'));
+        revealItems.forEach((item) => item.classList.add('visible'));
         return;
     }
 
@@ -73,60 +160,19 @@ function initRevealAnimations() {
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-    items.forEach((item) => observer.observe(item));
+    revealItems.forEach((item) => observer.observe(item));
 }
 
-// Latest research papers from the Resources library.
-async function initResearch() {
-    const list = document.getElementById('research-list');
-    if (!list || !window.fetch) return;
-
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-
-    try {
-        const res = await fetch('/resources/api/list', { headers: { Accept: 'application/json' } });
-        if (!res.ok) return;
-        const docs = ((await res.json()).docs || []).slice(0, 2);
-        if (!docs.length) return;
-
-        const cards = docs.map((d, i) => `
-            <a class="card research-card${i === 0 ? ' featured' : ''}" href="${esc(d.readUrl || d.url)}">
-                <span class="research-topic">${esc(d.topic)}</span>
-                <h3>${esc(d.title)}</h3>
-                <span class="research-meta"><span>${esc(fmt(d.uploaded))}</span><span>Read paper <i class="fas fa-arrow-right"></i></span></span>
-            </a>`);
-
-        if (docs.length === 1) {
-            cards.push(`
-            <a class="card research-card" href="/resources/">
-                <span class="research-topic">Library</span>
-                <h3>Browse all research papers and notes</h3>
-                <span class="research-meta"><span>Resources</span><span>Open <i class="fas fa-arrow-right"></i></span></span>
-            </a>`);
-        }
-
-        list.innerHTML = cards.join('');
-    } catch {
-        /* keep the static fallback card */
-    }
-}
-
-function initYear() {
-    const year = document.getElementById('year');
-    if (year) year.textContent = new Date().getFullYear();
-}
-
-window.addEventListener('scroll', () => {
+window.addEventListener('load', () => {
     handleScroll();
     setActiveLink();
-}, { passive: true });
+    initTyping();
+    initParallax();
+    initYear();
+});
+
+initRevealAnimations();
 
 initNavBehaviour();
-initRevealAnimations();
-initYear();
-initResearch();
-handleScroll();
-setActiveLink();
