@@ -29,7 +29,8 @@ Server code: `functions/resources/_middleware.js`.
 
 ## Studio (blog + resources in one place)
 
-Open **https://bibekbharati.com.np/admin** (or `/resources/studio`) and sign in with the owner password.
+Open **https://bibekbharati.com.np/admin** and sign in with the owner password. To anyone who is not signed in,
+`/resources/studio` returns "page not found".
 
 - **Blog tab** — write or paste a post in Markdown (or import a `.md`, `.txt` or `.html` file). It is
   turned into the blog design automatically: `# Title`, an `*date | tags*` line, `##` numbered sections
@@ -39,3 +40,13 @@ Open **https://bibekbharati.com.np/admin** (or `/resources/studio`) and sign in 
 
 Posts are stored in the same `RESOURCES_KV` namespace (`post:<slug>`), so no extra setup is needed.
 `functions/blog/_middleware.js` serves published posts and adds them to `/blog/`; drafts are never public.
+
+## Studio security
+
+- 12-hour signed sessions (HMAC-SHA256, HttpOnly, Secure, SameSite=Strict) plus a 30-minute idle auto-lock.
+- "Sign out all devices" (Security tab) rotates a session epoch in KV, invalidating every login cookie.
+- Sign-ins and failed attempts (time, IP, location, device) are listed in the Security tab.
+- Owner pages send a strict nonce-based Content-Security-Policy, HSTS, COOP/CORP and no-framing headers;
+  Font Awesome is loaded with Subresource Integrity.
+- API POSTs must be same-origin JSON; tampered, forged or over-long cookies are rejected.
+- Use a 16+ character passphrase for `RESOURCES_PASSWORD` and set a random `SESSION_SECRET`.

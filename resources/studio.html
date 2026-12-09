@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#08090b">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
     <title>Studio | Bibek Bharati</title>
     <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -135,6 +136,25 @@
         .rs-doc span { font: .72rem var(--font-mono); color: var(--text-muted); }
         .rs-doc .acts { display: flex; gap: 6px; flex: none; }
 
+        /* ---------- security tab ---------- */
+        .sec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .sec-card { padding: 20px; display: grid; gap: 12px; align-content: start; }
+        .sec-card.wide { grid-column: 1 / -1; }
+        .sec-card h2 { font-family: var(--font-display); font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+        .sec-card p { color: var(--text-soft); font-size: .9rem; }
+        .sec-card code { font-family: var(--font-mono); color: var(--primary); font-size: .85em; }
+        .sec-small { font-size: .8rem !important; color: var(--text-muted) !important; }
+        .sec-checks { list-style: none; display: grid; gap: 8px; font-size: .88rem; }
+        .sec-checks li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; color: var(--text-soft); }
+        .sec-checks .ok { color: var(--primary); }
+        .sec-checks .warn { color: var(--warning); }
+        .sec-table { overflow-x: auto; }
+        .sec-table table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+        .sec-table th, .sec-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+        .sec-table th { font: 600 .7rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+        .sec-table td.dev { color: var(--text-muted); max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (max-width: 900px) { .sec-grid { grid-template-columns: 1fr; } }
+
         /* ---------- toast ---------- */
         .toast {
             position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 20px); opacity: 0;
@@ -170,6 +190,7 @@
         <div class="st-tabs" role="tablist">
             <button class="st-tab" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="true"><i class="fas fa-pen-nib"></i> BLOG</button>
             <button class="st-tab" role="tab" id="tab-res" aria-controls="panel-res" aria-selected="false"><i class="fas fa-book-open"></i> RESOURCES</button>
+            <button class="st-tab" role="tab" id="tab-sec" aria-controls="panel-sec" aria-selected="false"><i class="fas fa-shield-halved"></i> SECURITY</button>
         </div>
         <div class="st-links">
             <a href="/blog/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i><span class="label">Blog</span></a>
@@ -329,6 +350,31 @@ Your paragraphs…"></textarea>
                 </section>
             </div>
         </section>
+        <!-- ================= SECURITY ================= -->
+        <section id="panel-sec" role="tabpanel" aria-labelledby="tab-sec" hidden>
+            <div class="sec-grid">
+                <div class="st-panel sec-card">
+                    <h2><i class="fas fa-shield-halved" style="color:var(--primary)"></i> Protection status</h2>
+                    <ul class="sec-checks" id="sec-checks"><li>Loading…</li></ul>
+                </div>
+                <div class="st-panel sec-card">
+                    <h2><i class="fas fa-power-off" style="color:var(--danger)"></i> Emergency</h2>
+                    <p>If you think someone else knows your password or used your device, sign out everywhere now, then change <code>RESOURCES_PASSWORD</code> in Cloudflare.</p>
+                    <button class="st-btn danger" type="button" id="logout-all"><i class="fas fa-right-from-bracket"></i> Sign out all devices</button>
+                    <p class="sec-small" id="sec-session"></p>
+                </div>
+                <div class="st-panel sec-card wide">
+                    <h2><i class="fas fa-clock-rotate-left" style="color:var(--secondary)"></i> Recent sign-ins</h2>
+                    <p class="sec-small">If you don't recognise one of these, press “Sign out all devices” and change your password.</p>
+                    <div class="sec-table" id="sec-log"></div>
+                </div>
+                <div class="st-panel sec-card wide">
+                    <h2><i class="fas fa-user-secret" style="color:var(--warning)"></i> Failed sign-in attempts</h2>
+                    <p class="sec-small">Wrong passwords are slowed down and the address is locked out after a few tries.</p>
+                    <div class="sec-table" id="sec-fails"></div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -363,8 +409,8 @@ Your paragraphs…"></textarea>
                 body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body
             }).then(function (res) {
                 if (res.status === 401) {
-                    toast('Your session ended. Reloading to sign in again…', 'err');
-                    setTimeout(function () { location.reload(); }, 1500);
+                    toast('Your session ended. Your text is kept on this device — sign in again…', 'err');
+                    setTimeout(function () { location.href = '/admin'; }, 1800);
                     throw new Error('Signed out');
                 }
                 if (opts.raw) {
@@ -380,16 +426,17 @@ Your paragraphs…"></textarea>
 
         /* ---------------- tabs ---------------- */
         function showTab(which) {
-            var blog = which === 'blog';
-            $('tab-blog').setAttribute('aria-selected', String(blog));
-            $('tab-res').setAttribute('aria-selected', String(!blog));
-            $('panel-blog').hidden = !blog;
-            $('panel-res').hidden = blog;
-            if (!blog) loadResources();
-            history.replaceState(null, '', blog ? '#blog' : '#resources');
+            ['blog', 'res', 'sec'].forEach(function (t) {
+                $('tab-' + t).setAttribute('aria-selected', String(t === which));
+                $('panel-' + t).hidden = t !== which;
+            });
+            if (which === 'res') loadResources();
+            if (which === 'sec') loadSecurity();
+            history.replaceState(null, '', which === 'blog' ? '#blog' : which === 'res' ? '#resources' : '#security');
         }
         $('tab-blog').addEventListener('click', function () { showTab('blog'); });
         $('tab-res').addEventListener('click', function () { showTab('res'); });
+        $('tab-sec').addEventListener('click', function () { showTab('sec'); });
 
         /* ================= BLOG ================= */
 
@@ -902,11 +949,74 @@ Your paragraphs…"></textarea>
             }).catch(function (err) { toast(err.message, 'err'); });
         });
 
+        /* ================= SECURITY ================= */
+
+        function when(iso) {
+            var d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+        function device(ua) {
+            ua = String(ua || '');
+            var os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Unknown';
+            var br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : (ua ? 'Other' : '');
+            return br ? br + ' on ' + os : os;
+        }
+        function table(rows, withEvent) {
+            if (!rows.length) return '<p class="sec-small">None recorded.</p>';
+            return '<table><thead><tr><th>When</th>' + (withEvent ? '<th>Event</th>' : '') + '<th>IP address</th><th>Location</th><th>Device</th></tr></thead><tbody>' +
+                rows.map(function (r) {
+                    return '<tr><td>' + esc(when(r.at)) + '</td>' + (withEvent ? '<td>' + esc(r.event || 'Signed in') + '</td>' : '') +
+                        '<td>' + esc(r.ip) + '</td><td>' + esc(r.place || '—') + '</td><td class="dev" title="' + esc(r.device) + '">' + esc(device(r.device)) + '</td></tr>';
+                }).join('') + '</tbody></table>';
+        }
+        function loadSecurity() {
+            api('security').then(function (d) {
+                var checks = [
+                    [true, 'Studio is invisible to visitors (shows “page not found”); only the password screen at /admin is public.'],
+                    [true, 'Login cookie is HttpOnly, Secure, SameSite=Strict and signed (HMAC-SHA256); scripts cannot read it.'],
+                    [true, 'Sessions expire after ' + d.sessionHours + ' hours; the studio also locks itself after 30 minutes without activity.'],
+                    [true, 'Wrong passwords: locked out after ' + d.lockout.freeAttempts + ' tries for ' + d.lockout.firstLockMinutes + ' min (doubling each time); all logins pause after ' + d.lockout.globalPerHour + ' failures per hour.'],
+                    [true, 'Strict Content-Security-Policy: only this page\'s own script can run; requests from other sites are rejected.'],
+                    [d.passwordStrong, d.passwordStrong ? 'Password is long (16+ characters).' : 'Your password is shorter than 16 characters. Use a passphrase of 16+ characters (e.g. four random words) in RESOURCES_PASSWORD.'],
+                    [d.sessionSecretSet, d.sessionSecretSet ? 'SESSION_SECRET is set (extra signing key).' : 'Add a SESSION_SECRET (long random text) in Cloudflare → Settings → Variables for an extra signing key.']
+                ];
+                $('sec-checks').innerHTML = checks.map(function (c) {
+                    return '<li><i class="fas ' + (c[0] ? 'fa-circle-check ok' : 'fa-triangle-exclamation warn') + '"></i><span>' + esc(c[1]) + '</span></li>';
+                }).join('');
+                $('sec-session').textContent = d.sessionExpires ? 'This session ends ' + when(d.sessionExpires) + '.' : '';
+                $('sec-log').innerHTML = table(d.signIns || [], true);
+                $('sec-fails').innerHTML = table(d.failures || [], false);
+            }).catch(function (err) { $('sec-checks').innerHTML = '<li>' + esc(err.message) + '</li>'; });
+        }
+        $('logout-all').addEventListener('click', function () {
+            if (!confirm('Sign out on every device, including this one?')) return;
+            api('security/logout-all', { method: 'POST', json: {} }).then(function () {
+                state.dirty = false;
+                location.href = '/admin';
+            }).catch(function (err) { toast(err.message, 'err'); });
+        });
+
+        /* ---------- auto-lock after 30 minutes idle ---------- */
+        var IDLE_MS = 30 * 60 * 1000;
+        var lastActive = Date.now();
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+            document.addEventListener(ev, function () { lastActive = Date.now(); }, { passive: true });
+        });
+        setInterval(function () {
+            if (Date.now() - lastActive < IDLE_MS) return;
+            if (state.dirty) markDirty(); // keep a copy of unsaved text on this device
+            state.dirty = false;
+            fetch('/resources/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function () {
+                location.href = '/admin';
+            }, function () { location.href = '/admin'; });
+        }, 30000);
+
         /* ---------------- start ---------------- */
         fill({ date: today() });
         setStatus('new');
         loadPosts();
         if (location.hash === '#resources') showTab('res');
+        if (location.hash === '#security') showTab('sec');
     })();
     </script>
 </body>

@@ -1,5 +1,2 @@
 User-agent: *
-Disallow: /resources/admin
-Disallow: /locked
-Disallow: /resources/studio
-Disallow: /admin
+Allow: /

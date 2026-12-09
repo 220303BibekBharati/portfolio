@@ -21,9 +21,12 @@ import {
 } from '../../lib/blog-render.js';
 
 const COOKIE = '__Host-res_owner';
-const SESSION_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const SESSION_SECONDS = 60 * 60 * 12;    // 12 hours, then sign in again
+const MAX_PASSWORD_CHARS = 512;
+const LOG_KEEP = 30;                       // sign-in / failed-attempt entries kept for the owner
 const DOC_PREFIX = 'doc:';
 const POST_PREFIX = 'post:';
+const JSON_ONLY = new Set(['/api/login', '/api/delete', '/api/blog/save', '/api/blog/delete', '/api/blog/preview', '/api/security/logout-all']);
 const MAX_POST_CHARS = 300000;
 const MAX_DOC_BYTES = 25 * 1024 * 1024; // Cloudflare KV value limit
 
@@ -38,6 +41,7 @@ const encoder = new TextEncoder();
 const BASE_HEADERS = {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'same-origin',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 };
 
 const PRIVATE_HEADERS = {
@@ -46,7 +50,41 @@ const PRIVATE_HEADERS = {
     'X-Robots-Tag': 'noindex, nofollow',
     'X-Frame-Options': 'DENY',
     'Content-Security-Policy': "frame-ancestors 'none'",
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
 };
+
+// Owner pages (studio, login) only run scripts carrying this response's random nonce, only talk to
+// this site, and can't be framed — so injected or third-party code has nowhere to run or send data.
+function ownerPageCsp(nonce) {
+    return [
+        "default-src 'none'",
+        `script-src 'nonce-${nonce}'`,
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
+        "font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+        "img-src 'self' https: data:",
+        "connect-src 'self'",
+        "frame-src 'self'",
+        "form-action 'self'",
+        "base-uri 'none'",
+        "object-src 'none'",
+        "frame-ancestors 'none'",
+    ].join('; ');
+}
+
+function ownerPage(html, status) {
+    const nonce = base64url(crypto.getRandomValues(new Uint8Array(18)));
+    const body = html.replace(/<script>/g, `<script nonce="${nonce}">`);
+    return new Response(body, {
+        status,
+        headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            ...PRIVATE_HEADERS,
+            'Content-Security-Policy': ownerPageCsp(nonce),
+        },
+    });
+}
 
 const PUBLIC_HEADERS = {
     ...BASE_HEADERS,
@@ -69,6 +107,10 @@ export async function onRequest(context) {
     try {
         if (request.method === 'POST' && !sameOrigin(request, url)) {
             return json({ error: 'Cross-origin request blocked.' }, 403);
+        }
+        if (request.method === 'POST' && JSON_ONLY.has(path) &&
+            !(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) {
+            return json({ error: 'Unsupported request.' }, 415);
         }
 
         /* ---------- public ---------- */
@@ -114,6 +156,21 @@ export async function onRequest(context) {
             return path === '/api/upload' ? upload(request, env) : remove(request, env);
         }
 
+        if (path === '/api/security' || path === '/api/security/logout-all') {
+            const problem = configProblem(env);
+            if (problem) return json({ error: problem }, 503);
+            if (!(await isOwner(request, env))) return json({ error: 'Owner login required' }, 401);
+            if (path === '/api/security') {
+                if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+                return securityInfo(request, env);
+            }
+            if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+            // New session epoch: every existing login cookie, on every device, stops working.
+            await env.RESOURCES_KV.put('auth:epoch', base64url(crypto.getRandomValues(new Uint8Array(12))));
+            await appendLog(env, 'auth:log', { at: new Date().toISOString(), event: 'Signed out all devices', ...clientInfo(request) });
+            return json({ ok: true }, 200, { 'Set-Cookie': clearCookie() });
+        }
+
         if (path.startsWith('/api/blog/')) {
             const problem = configProblem(env);
             if (problem) return json({ error: problem }, 503);
@@ -121,15 +178,13 @@ export async function onRequest(context) {
             return blogApi(context, path.slice('/api/blog/'.length), url);
         }
 
-        // Owner studio: blog editor + resource uploads. Visitors get the password screen.
-        if (path === '/studio' || path === '/studio/' || path === '/studio.html') {
-            const problem = configProblem(env);
-            if (problem || !(await isOwner(request, env))) return lockedPage(context, problem ? 503 : 401);
+        // Owner studio: blog editor + resource uploads. To anyone else it simply doesn't exist (404);
+        // the only way in is the password screen at /admin.
+        if (path === '/studio' || path === '/studio/' || path === '/studio.html' || path.startsWith('/studio/')) {
+            if (configProblem(env) || !(await isOwner(request, env))) return notFound();
             const res = await env.ASSETS.fetch(new URL('/resources/studio', request.url));
-            return new Response(res.body, {
-                status: res.ok ? 200 : 500,
-                headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
-            });
+            if (!res.ok) return notFound();
+            return ownerPage(await res.text(), 200);
         }
 
         // Owner login entry point: shows the password screen, or goes to the studio.
@@ -312,6 +367,56 @@ async function isStaticPost(context, slug) {
 }
 
 /* =========================================================
+   Security: session epoch, sign-in log
+   ========================================================= */
+
+async function sessionEpoch(env) {
+    return (await env.RESOURCES_KV.get('auth:epoch')) || '0';
+}
+
+function clientInfo(request) {
+    const cf = request.cf || {};
+    return {
+        ip: (request.headers.get('CF-Connecting-IP') || 'unknown').slice(0, 64),
+        place: [cf.city, cf.country].filter(Boolean).join(', ').slice(0, 80),
+        device: (request.headers.get('User-Agent') || '').slice(0, 180),
+    };
+}
+
+async function appendLog(env, key, entry) {
+    try {
+        const list = (await env.RESOURCES_KV.get(key, 'json')) || [];
+        list.unshift(entry);
+        await env.RESOURCES_KV.put(key, JSON.stringify(list.slice(0, LOG_KEEP)), { expirationTtl: 90 * 24 * 3600 });
+    } catch { /* logging must never block a login */ }
+}
+
+async function securityInfo(request, env) {
+    const [log, fails] = await Promise.all([
+        env.RESOURCES_KV.get('auth:log', 'json'),
+        env.RESOURCES_KV.get('auth:fails', 'json'),
+    ]);
+    const token = readCookie(request, COOKIE) || '';
+    const expires = Number(token.split('.')[0]) || 0;
+    return json({
+        signIns: log || [],
+        failures: fails || [],
+        sessionExpires: expires ? new Date(expires * 1000).toISOString() : null,
+        sessionHours: SESSION_SECONDS / 3600,
+        lockout: { freeAttempts: IP_FREE_ATTEMPTS, firstLockMinutes: IP_BASE_LOCK_SECONDS / 60, globalPerHour: GLOBAL_MAX_FAILURES },
+        sessionSecretSet: Boolean(env.SESSION_SECRET),
+        passwordStrong: String(env.RESOURCES_PASSWORD || '').length >= 16,
+    });
+}
+
+function notFound() {
+    return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><body style="background:#08090b;color:#a9adb4;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0"><p>Page not found. <a href="/" style="color:#c6f36b">Go home</a></p></body>', {
+        status: 404,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
+    });
+}
+
+/* =========================================================
    Login
    ========================================================= */
 
@@ -335,16 +440,20 @@ async function login(request, env) {
 
     let password = '';
     try {
-        const body = await request.json();
+        const raw = await request.text();
+        if (raw.length > MAX_PASSWORD_CHARS + 64) return json({ error: 'Bad request' }, 400);
+        const body = JSON.parse(raw);
         password = typeof body.password === 'string' ? body.password : '';
     } catch {
         return json({ error: 'Bad request' }, 400);
     }
 
-    const ok = await safeEqual(password, env.RESOURCES_PASSWORD, env);
+    const ok = password.length > 0 && password.length <= MAX_PASSWORD_CHARS &&
+        await safeEqual(password, env.RESOURCES_PASSWORD, env);
 
     if (!ok) {
         await recordFailure(env, ip, now);
+        await appendLog(env, 'auth:fails', { at: new Date().toISOString(), ...clientInfo(request) });
         await new Promise(r => setTimeout(r, 700 + Math.random() * 600));
         return json({ error: 'Incorrect password.' }, 401);
     }
@@ -354,7 +463,8 @@ async function login(request, env) {
     const expires = now + SESSION_SECONDS;
     const nonce = base64url(crypto.getRandomValues(new Uint8Array(16)));
     const payload = `${expires}.${nonce}`;
-    const token = `${payload}.${await sign(payload, env)}`;
+    const token = `${payload}.${await sign(`${payload}.${await sessionEpoch(env)}`, env)}`;
+    await appendLog(env, 'auth:log', { at: new Date().toISOString(), event: 'Signed in', ...clientInfo(request) });
     return json({ ok: true }, 200, {
         'Set-Cookie': `${COOKIE}=${token}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Strict`,
     });
@@ -414,7 +524,8 @@ async function isOwner(request, env) {
     if (parts.length !== 3) return false;
     const [expires, nonce, sig] = parts;
     if (!/^\d+$/.test(expires) || Number(expires) < Math.floor(Date.now() / 1000)) return false;
-    const expected = await sign(`${expires}.${nonce}`, env);
+    if (Number(expires) > Math.floor(Date.now() / 1000) + SESSION_SECONDS) return false;
+    const expected = await sign(`${expires}.${nonce}.${await sessionEpoch(env)}`, env);
     return constantTimeEqual(sig, expected);
 }
 
@@ -683,10 +794,7 @@ async function lockedPage(context, status) {
     if (status === 503) {
         body = body.replace('data-state="locked"', 'data-state="unconfigured"');
     }
-    return new Response(body, {
-        status,
-        headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
-    });
+    return ownerPage(body, status);
 }
 
 function extractTitle(html) {
