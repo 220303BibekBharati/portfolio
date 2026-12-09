@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#08090b">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Studio | Bibek Bharati</title>
+    <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=20261212">
+    <style>
+        body { min-height: 100vh; background: var(--bg); }
+
+        /* ---------- top bar ---------- */
+        .st-bar {
+            position: sticky; top: 0; z-index: 50;
+            display: flex; align-items: center; gap: 16px;
+            padding: 12px max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+            background: rgba(8, 9, 11, 0.9);
+            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+        .st-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-weight: 600; letter-spacing: .04em; }
+        .st-brand small { color: var(--text-muted); font-weight: 500; }
+        .st-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; margin: 0 auto; }
+        .st-tab {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 16px; border: 0; border-radius: 999px; background: none;
+            color: var(--text-soft); font: 600 .8rem var(--font-mono); letter-spacing: .06em; cursor: pointer;
+        }
+        .st-tab[aria-selected="true"] { background: var(--primary); color: var(--primary-ink); }
+        .st-links { display: flex; align-items: center; gap: 8px; }
+        .st-links a, .st-links button {
+            display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+            border: 1px solid var(--line-strong); border-radius: 10px; background: none;
+            color: var(--text-soft); font: 600 .8rem var(--font-body); cursor: pointer;
+        }
+        .st-links a:hover, .st-links button:hover { color: var(--primary); border-color: rgba(var(--primary-rgb), .4); }
+
+        /* ---------- shared ---------- */
+        .st-main { padding: 24px max(20px, env(safe-area-inset-right)) 60px max(20px, env(safe-area-inset-left)); max-width: 1600px; margin: 0 auto; }
+        .st-panel { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); }
+        .st-label { display: block; margin-bottom: 6px; font: 600 .72rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+        .st-input, .st-textarea, .st-select {
+            width: 100%; padding: 11px 13px; border: 1px solid var(--line-strong); border-radius: 10px;
+            background: #0b0d10; color: var(--text); font: 400 .95rem var(--font-body); outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .st-input:focus, .st-textarea:focus { border-color: rgba(var(--primary-rgb), .55); box-shadow: 0 0 0 3px rgba(var(--primary-rgb), .12); }
+        .st-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
+            border: 1px solid var(--line-strong); border-radius: 10px; background: none; color: var(--text);
+            font: 600 .85rem var(--font-body); cursor: pointer; white-space: nowrap;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
+        }
+        .st-btn:hover { border-color: rgba(var(--primary-rgb), .45); color: var(--primary); }
+        .st-btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+        .st-btn.primary:hover { background: var(--primary-strong); color: var(--primary-ink); }
+        .st-btn.danger:hover { color: var(--danger); border-color: rgba(255, 138, 138, .5); }
+        .st-btn[disabled] { opacity: .5; pointer-events: none; }
+        .st-btn.small { height: 32px; padding: 0 10px; font-size: .78rem; }
+        .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font: 600 .68rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+        .pill.pub { color: var(--primary); background: rgba(var(--primary-rgb), .1); border: 1px solid rgba(var(--primary-rgb), .3); }
+        .pill.draft { color: var(--warning); background: rgba(255, 200, 87, .08); border: 1px solid rgba(255, 200, 87, .3); }
+        [hidden] { display: none !important; }
+
+        /* ---------- blog tab ---------- */
+        .bl-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+        .bl-list { position: sticky; top: 86px; padding: 14px; max-height: calc(100vh - 110px); overflow: auto; }
+        .bl-list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .bl-list-head h2 { font: 600 .78rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+        .bl-items { display: grid; gap: 6px; list-style: none; }
+        .bl-item {
+            width: 100%; text-align: left; display: grid; gap: 6px; padding: 12px; border-radius: 10px;
+            border: 1px solid transparent; background: none; color: var(--text); cursor: pointer; font: inherit;
+        }
+        .bl-item:hover { background: rgba(255, 255, 255, .03); border-color: var(--line); }
+        .bl-item.active { background: rgba(var(--primary-rgb), .06); border-color: rgba(var(--primary-rgb), .3); }
+        .bl-item strong { font-size: .9rem; line-height: 1.35; }
+        .bl-item span { display: flex; align-items: center; gap: 8px; font: .72rem var(--font-mono); color: var(--text-muted); }
+        .bl-empty { padding: 14px; font-size: .85rem; color: var(--text-muted); }
+        .bl-static { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--text-muted); }
+
+        .ed { padding: 20px; display: grid; gap: 16px; }
+        .ed-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 160px; gap: 14px; }
+        .ed-fields .wide { grid-column: 1 / -1; }
+        .slug-wrap { display: flex; align-items: stretch; }
+        .slug-wrap span { display: grid; place-items: center; padding: 0 10px; border: 1px solid var(--line-strong); border-right: 0; border-radius: 10px 0 0 10px; font: .8rem var(--font-mono); color: var(--text-muted); background: var(--panel-strong); }
+        .slug-wrap .st-input { border-radius: 0 10px 10px 0; font-family: var(--font-mono); font-size: .85rem; }
+        .ed-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-strong); }
+        .ed-toolbar button { height: 34px; min-width: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-soft); font: 600 .78rem var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .ed-toolbar button:hover { color: var(--primary); border-color: var(--line-strong); background: rgba(255, 255, 255, .03); }
+        .ed-toolbar .sep { width: 1px; height: 22px; background: var(--line-strong); margin: 0 4px; }
+        .ed-toolbar .view-switch { margin-left: auto; display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 9px; }
+        .ed-toolbar .view-switch button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
+        .ed-panes { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        .ed-panes.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        .ed-body { min-height: 62vh; resize: vertical; font: .92rem/1.7 var(--font-mono); tab-size: 4; }
+        .ed-preview { width: 100%; min-height: 62vh; height: 100%; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); }
+        .ed-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .ed-foot .stats { font: .78rem var(--font-mono); color: var(--text-muted); margin-right: auto; }
+        .ed-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ed-status a { color: var(--primary); font-size: .85rem; }
+        .guide { font-size: .88rem; color: var(--text-soft); }
+        .guide summary { cursor: pointer; color: var(--text); font-weight: 600; }
+        .guide table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+        .guide td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+        .guide td:first-child { font-family: var(--font-mono); font-size: .8rem; color: var(--primary); white-space: pre-wrap; width: 46%; }
+        .restore { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed rgba(255, 200, 87, .4); border-radius: 10px; color: var(--warning); font-size: .88rem; }
+
+        /* ---------- resources tab ---------- */
+        .rs-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+        .rs-upload { padding: 20px; display: grid; gap: 14px; position: sticky; top: 86px; }
+        .rs-upload h2, .rs-lib h2 { font-family: var(--font-display); font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        .drop {
+            display: grid; place-items: center; gap: 8px; padding: 28px 16px; text-align: center;
+            border: 1.5px dashed var(--line-strong); border-radius: 12px; cursor: pointer; color: var(--text-soft);
+            transition: border-color var(--transition), background var(--transition);
+        }
+        .drop i { font-size: 1.6rem; color: var(--primary); }
+        .drop.over, .drop:hover { border-color: rgba(var(--primary-rgb), .6); background: rgba(var(--primary-rgb), .04); }
+        .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .file-list { display: grid; gap: 4px; font: .8rem var(--font-mono); color: var(--text-soft); list-style: none; }
+        .rs-lib { padding: 20px; }
+        .rs-topic { margin-top: 18px; }
+        .rs-topic h3 { font: 600 .76rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+        .rs-doc { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+        .rs-doc i.fa-file-lines { color: var(--secondary); }
+        .rs-doc div { flex: 1; min-width: 0; }
+        .rs-doc strong { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rs-doc span { font: .72rem var(--font-mono); color: var(--text-muted); }
+        .rs-doc .acts { display: flex; gap: 6px; flex: none; }
+
+        /* ---------- toast ---------- */
+        .toast {
+            position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 20px); opacity: 0;
+            max-width: min(560px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px;
+            background: var(--panel-strong); border: 1px solid var(--line-strong); box-shadow: var(--shadow-soft);
+            font-size: .9rem; transition: opacity .2s, transform .2s; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast.ok { border-color: rgba(var(--primary-rgb), .5); }
+        .toast.err { border-color: rgba(255, 138, 138, .6); color: #ffd2d2; }
+
+        @media (max-width: 1100px) {
+            .bl-grid, .rs-grid { grid-template-columns: 1fr; }
+            .bl-list, .rs-upload { position: static; max-height: 320px; }
+            .rs-upload { max-height: none; }
+            .ed-panes.split { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 720px) {
+            .st-bar { flex-wrap: wrap; }
+            .st-tabs { order: 3; margin: 0; width: 100%; justify-content: center; }
+            .st-links .label { display: none; }
+            .ed-fields { grid-template-columns: 1fr; }
+            .ed { padding: 14px; }
+            .ed-toolbar .tb-text { display: none; }
+            .ed-toolbar .view-switch { margin-left: 0; }
+            .rs-doc { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="st-bar">
+        <div class="st-brand"><span class="brand-mark">B</span> STUDIO <small>owner</small></div>
+        <div class="st-tabs" role="tablist">
+            <button class="st-tab" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="true"><i class="fas fa-pen-nib"></i> BLOG</button>
+            <button class="st-tab" role="tab" id="tab-res" aria-controls="panel-res" aria-selected="false"><i class="fas fa-book-open"></i> RESOURCES</button>
+        </div>
+        <div class="st-links">
+            <a href="/blog/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i><span class="label">Blog</span></a>
+            <a href="/" target="_blank" rel="noopener"><i class="fas fa-house"></i><span class="label">Site</span></a>
+            <form method="post" action="/resources/api/logout" style="margin:0">
+                <button type="submit"><i class="fas fa-lock"></i><span class="label">Lock</span></button>
+            </form>
+        </div>
+    </div>
+
+    <main class="st-main">
+        <!-- ================= BLOG ================= -->
+        <section id="panel-blog" role="tabpanel" aria-labelledby="tab-blog">
+            <div class="bl-grid">
+                <aside class="bl-list st-panel">
+                    <div class="bl-list-head">
+                        <h2>Posts</h2>
+                        <button class="st-btn small primary" id="new-post" type="button"><i class="fas fa-plus"></i> New</button>
+                    </div>
+                    <ul class="bl-items" id="post-list"><li class="bl-empty">Loading…</li></ul>
+                    <p class="bl-static"><i class="fas fa-lock"></i> “Quantum computing is changing cybersecurity” is a built-in page and isn't edited here.</p>
+                </aside>
+
+                <section class="st-panel ed" aria-label="Editor">
+                    <div class="restore" id="restore" hidden>
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>Unsaved text from your last session was found.</span>
+                        <button class="st-btn small" type="button" id="restore-yes">Restore</button>
+                        <button class="st-btn small" type="button" id="restore-no">Discard</button>
+                    </div>
+
+                    <div class="ed-status">
+                        <span class="pill draft" id="ed-pill">New post</span>
+                        <a href="#" id="ed-live" target="_blank" rel="noopener" hidden><i class="fas fa-arrow-up-right-from-square"></i> View live</a>
+                    </div>
+
+                    <div class="ed-fields">
+                        <div>
+                            <label class="st-label" for="f-title">Title</label>
+                            <input class="st-input" id="f-title" maxlength="200" placeholder="Filled automatically from “# Title” in the text">
+                        </div>
+                        <div>
+                            <label class="st-label" for="f-slug">Address</label>
+                            <div class="slug-wrap"><span>/blog/</span><input class="st-input" id="f-slug" maxlength="80" placeholder="auto-from-title" spellcheck="false" autocomplete="off"></div>
+                        </div>
+                        <div>
+                            <label class="st-label" for="f-date">Date</label>
+                            <input class="st-input" id="f-date" type="date">
+                        </div>
+                        <div class="wide">
+                            <label class="st-label" for="f-tags">Tags <small style="text-transform:none;letter-spacing:0">(comma separated, first one is highlighted)</small></label>
+                            <input class="st-input" id="f-tags" maxlength="240" placeholder="Quantum Computing, Cybersecurity, Emerging Technology">
+                        </div>
+                        <div class="wide">
+                            <label class="st-label" for="f-summary">Summary <small style="text-transform:none;letter-spacing:0">(optional: shown under the title and on the blog list; otherwise the first paragraph is used)</small></label>
+                            <textarea class="st-textarea" id="f-summary" rows="2" maxlength="300"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="ed-toolbar" role="toolbar" aria-label="Formatting">
+                        <button type="button" data-md="h2" title="Section heading"><i class="fas fa-heading"></i><span class="tb-text">Section</span></button>
+                        <button type="button" data-md="h3" title="Sub-heading">H3</button>
+                        <button type="button" data-md="bold" title="Bold (Ctrl+B)"><i class="fas fa-bold"></i></button>
+                        <button type="button" data-md="italic" title="Italic (Ctrl+I)"><i class="fas fa-italic"></i></button>
+                        <button type="button" data-md="link" title="Link (Ctrl+K)"><i class="fas fa-link"></i></button>
+                        <span class="sep"></span>
+                        <button type="button" data-md="list" title="Bullet list"><i class="fas fa-list-ul"></i></button>
+                        <button type="button" data-md="olist" title="Numbered list"><i class="fas fa-list-ol"></i></button>
+                        <button type="button" data-md="cards" title="Card grid"><i class="fas fa-table-cells-large"></i><span class="tb-text">Cards</span></button>
+                        <button type="button" data-md="quote" title="Pull quote"><i class="fas fa-quote-left"></i></button>
+                        <button type="button" data-md="key" title="Key takeaways box"><i class="fas fa-bolt"></i><span class="tb-text">Takeaways</span></button>
+                        <button type="button" data-md="table" title="Table"><i class="fas fa-table"></i></button>
+                        <button type="button" data-md="image" title="Image from a link"><i class="fas fa-image"></i></button>
+                        <button type="button" data-md="code" title="Code"><i class="fas fa-code"></i></button>
+                        <button type="button" data-md="refs" title="References section"><i class="fas fa-book"></i><span class="tb-text">References</span></button>
+                        <span class="sep"></span>
+                        <button type="button" id="import-btn" title="Import a .md, .txt or .html file"><i class="fas fa-file-import"></i><span class="tb-text">Import file</span></button>
+                        <input type="file" id="import-file" accept=".md,.markdown,.txt,.html,.htm,text/plain,text/markdown,text/html" hidden>
+                        <div class="view-switch" role="group" aria-label="View">
+                            <button type="button" data-view="write" aria-pressed="true">Write</button>
+                            <button type="button" data-view="split" aria-pressed="false">Split</button>
+                            <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+                        </div>
+                    </div>
+
+                    <div class="ed-panes" id="panes">
+                        <textarea class="st-textarea ed-body" id="f-body" spellcheck="true" placeholder="# Your post title
+
+*9 December 2026 | Cybersecurity, Cloud Security*
+
+Start writing here, or paste your text. Use ## for section headings.
+
+## First section
+
+Your paragraphs…"></textarea>
+                        <iframe class="ed-preview" id="preview" title="Preview" sandbox="allow-same-origin allow-popups" hidden></iframe>
+                    </div>
+
+                    <div class="ed-foot">
+                        <span class="stats" id="stats">0 words · 1 min read</span>
+                        <button class="st-btn danger" type="button" id="btn-delete" hidden><i class="fas fa-trash"></i> Delete</button>
+                        <button class="st-btn" type="button" id="btn-draft"><i class="fas fa-floppy-disk"></i> Save draft</button>
+                        <button class="st-btn primary" type="button" id="btn-publish"><i class="fas fa-paper-plane"></i> Publish</button>
+                    </div>
+
+                    <details class="guide">
+                        <summary>Formatting guide — how text becomes the blog design</summary>
+                        <table>
+                            <tr><td># Title</td><td>First line becomes the page title (or type it in the Title box).</td></tr>
+                            <tr><td>*9 December 2026 | Tag one, Tag two*</td><td>Line right under the title: fills in the date and tags.</td></tr>
+                            <tr><td>First paragraph</td><td>Shown larger as the introduction.</td></tr>
+                            <tr><td>## Section heading</td><td>Numbered section (01, 02…) and an entry in the contents sidebar.</td></tr>
+                            <tr><td>### Sub-heading</td><td>Smaller heading inside a section.</td></tr>
+                            <tr><td>**bold**  *italic*  [text](https://link)</td><td>Bold, italic and links.</td></tr>
+                            <tr><td>- **Banking:** text
+- **Healthcare:** text</td><td>When every bullet starts with a bold label, it becomes a grid of cards with icons.</td></tr>
+                            <tr><td>> A short sentence</td><td>Large highlighted pull quote.</td></tr>
+                            <tr><td>> [!KEY] Key takeaways
+> - point one
+> - point two</td><td>Highlighted box. Also [!NOTE], [!TIP], [!IMPORTANT], [!WARNING].</td></tr>
+                            <tr><td>| A | B |
+|---|---|
+| 1 | 2 |</td><td>Table.</td></tr>
+                            <tr><td>![Description](https://…/image.png "Caption")</td><td>Image with a caption (use an image link).</td></tr>
+                            <tr><td>## References</td><td>Section styled as a reference list (not numbered).</td></tr>
+                            <tr><td>---</td><td>Divider line.</td></tr>
+                        </table>
+                    </details>
+                </section>
+            </div>
+        </section>
+
+        <!-- ================= RESOURCES ================= -->
+        <section id="panel-res" role="tabpanel" aria-labelledby="tab-res" hidden>
+            <div class="rs-grid">
+                <form class="st-panel rs-upload" id="rs-form">
+                    <h2><i class="fas fa-cloud-arrow-up" style="color:var(--primary)"></i> Upload resources</h2>
+                    <div>
+                        <label class="st-label" for="rs-topic">Topic</label>
+                        <input class="st-input" id="rs-topic" name="topic" list="rs-topics" maxlength="80" placeholder="e.g. Quantum Computing" required autocomplete="off">
+                        <datalist id="rs-topics"></datalist>
+                    </div>
+                    <label class="drop" id="rs-drop">
+                        <input type="file" id="rs-files" accept=".html,.htm,text/html" multiple>
+                        <i class="fas fa-file-code"></i>
+                        <strong>Choose or drop HTML files</strong>
+                        <small style="color:var(--text-muted)">Each file opens in the branded reader with contents, citation and print.</small>
+                    </label>
+                    <ul class="file-list" id="rs-file-list"></ul>
+                    <button class="st-btn primary" type="submit" id="rs-submit"><i class="fas fa-upload"></i> Upload &amp; publish</button>
+                    <p style="font-size:.8rem;color:var(--text-muted)">Uploading a file with the same name in the same topic replaces it.</p>
+                </form>
+
+                <section class="st-panel rs-lib" aria-labelledby="rs-lib-title">
+                    <h2 id="rs-lib-title"><i class="fas fa-layer-group" style="color:var(--secondary)"></i> Published resources</h2>
+                    <div id="rs-list"><p class="bl-empty">Loading…</p></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        var $ = function (id) { return document.getElementById(id); };
+        var esc = function (s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        };
+
+        /* ---------------- toast ---------------- */
+        var toastTimer;
+        function toast(msg, kind) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.className = 'toast show ' + (kind || '');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { t.className = 'toast'; }, kind === 'err' ? 6000 : 3200);
+        }
+
+        function api(path, opts) {
+            opts = opts || {};
+            return fetch('/resources/api/' + path, {
+                method: opts.method || 'GET',
+                credentials: 'same-origin',
+                headers: opts.json !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+                body: opts.json !== undefined ? JSON.stringify(opts.json) : opts.body
+            }).then(function (res) {
+                if (res.status === 401) {
+                    toast('Your session ended. Reloading to sign in again…', 'err');
+                    setTimeout(function () { location.reload(); }, 1500);
+                    throw new Error('Signed out');
+                }
+                if (opts.raw) {
+                    if (!res.ok) return res.json().then(function (d) { throw new Error(d.error || 'Request failed'); });
+                    return res.text();
+                }
+                return res.json().catch(function () { return {}; }).then(function (data) {
+                    if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+                    return data;
+                });
+            });
+        }
+
+        /* ---------------- tabs ---------------- */
+        function showTab(which) {
+            var blog = which === 'blog';
+            $('tab-blog').setAttribute('aria-selected', String(blog));
+            $('tab-res').setAttribute('aria-selected', String(!blog));
+            $('panel-blog').hidden = !blog;
+            $('panel-res').hidden = blog;
+            if (!blog) loadResources();
+            history.replaceState(null, '', blog ? '#blog' : '#resources');
+        }
+        $('tab-blog').addEventListener('click', function () { showTab('blog'); });
+        $('tab-res').addEventListener('click', function () { showTab('res'); });
+
+        /* ================= BLOG ================= */
+
+        var f = {
+            title: $('f-title'), slug: $('f-slug'), date: $('f-date'),
+            tags: $('f-tags'), summary: $('f-summary'), body: $('f-body')
+        };
+        var state = { originalSlug: '', status: 'new', dirty: false, slugTouched: false, titleTouched: false, posts: [] };
+        var BACKUP_KEY = 'studio-backup-v1';
+
+        function today() { return new Date().toISOString().slice(0, 10); }
+        function slugify(s) {
+            return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+                .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+        }
+
+        // Same rules as the server: "# Title" and "*date | tags*" at the top of the text.
+        function readHeader(text) {
+            var lines = text.replace(/\r\n?/g, '\n').split('\n');
+            var i = 0;
+            while (i < lines.length && !lines[i].trim()) i++;
+            var out = { title: '', date: '', tags: '' };
+            var h1 = lines[i] && lines[i].match(/^#\s+(.+?)\s*#*\s*$/);
+            if (!h1) return out;
+            out.title = h1[1].replace(/[*_`~]/g, '').trim();
+            var j = i + 1;
+            while (j < lines.length && !lines[j].trim()) j++;
+            var meta = lines[j] && lines[j].trim().match(/^[*_](.+)[*_]$/);
+            if (meta && meta[1].indexOf('|') > -1) {
+                var parts = meta[1].split('|');
+                var d = new Date(parts[0].trim() + ' UTC');
+                if (/^\d{4}-\d{2}-\d{2}$/.test(parts[0].trim())) out.date = parts[0].trim();
+                else if (!isNaN(d.getTime())) out.date = d.toISOString().slice(0, 10);
+                out.tags = parts.slice(1).join(', ').split(/,|\s+and\s+/i).map(function (t) { return t.trim(); }).filter(Boolean).join(', ');
+            }
+            return out;
+        }
+
+        function syncFromText() {
+            var h = readHeader(f.body.value);
+            if (h.title && !state.titleTouched) f.title.value = h.title;
+            if (!state.slugTouched && state.status === 'new') f.slug.value = slugify(f.title.value);
+            if (h.date && (!f.date.value || f.date.value === today()) && state.status === 'new') f.date.value = h.date;
+            if (h.tags && !f.tags.value.trim()) f.tags.value = h.tags;
+        }
+
+        function updateStats() {
+            var words = f.body.value.replace(/[#>*_`|\-[\]()!]/g, ' ').split(/\s+/).filter(Boolean).length;
+            $('stats').textContent = words.toLocaleString() + ' words · ' + Math.max(1, Math.round(words / 220)) + ' min read';
+        }
+
+        function setStatus(status, slug) {
+            state.status = status;
+            var pill = $('ed-pill');
+            pill.className = 'pill ' + (status === 'published' ? 'pub' : 'draft');
+            pill.textContent = status === 'published' ? 'Published' : status === 'draft' ? 'Draft' : 'New post';
+            $('btn-publish').innerHTML = status === 'published'
+                ? '<i class="fas fa-rotate"></i> Update live post'
+                : '<i class="fas fa-paper-plane"></i> Publish';
+            $('btn-draft').innerHTML = status === 'published'
+                ? '<i class="fas fa-eye-slash"></i> Unpublish (draft)'
+                : '<i class="fas fa-floppy-disk"></i> Save draft';
+            $('btn-delete').hidden = status === 'new';
+            var live = $('ed-live');
+            live.hidden = status !== 'published';
+            if (slug) live.href = '/blog/' + slug + '/';
+        }
+
+        function markDirty() {
+            state.dirty = true;
+            try {
+                localStorage.setItem(BACKUP_KEY, JSON.stringify({ fields: collect(), originalSlug: state.originalSlug, at: Date.now() }));
+            } catch (e) { /* storage full or blocked */ }
+        }
+
+        function collect() {
+            return {
+                title: f.title.value.trim(), slug: f.slug.value.trim(), date: f.date.value,
+                tags: f.tags.value, summary: f.summary.value.trim(), body: f.body.value
+            };
+        }
+
+        function fill(p) {
+            f.title.value = p.title || '';
+            f.slug.value = p.slug || '';
+            f.date.value = p.date || today();
+            f.tags.value = Array.isArray(p.tags) ? p.tags.join(', ') : (p.tags || '');
+            f.summary.value = p.summary || '';
+            f.body.value = p.body || '';
+            updateStats();
+        }
+
+        function newPost(force) {
+            if (!force && state.dirty && !confirm('Discard the unsaved changes in the editor?')) return;
+            fill({ date: today() });
+            state.originalSlug = '';
+            state.dirty = false;
+            state.slugTouched = false;
+            state.titleTouched = false;
+            setStatus('new');
+            highlightList();
+            clearBackup();
+            f.body.focus();
+            refreshPreview();
+        }
+
+        function clearBackup() { try { localStorage.removeItem(BACKUP_KEY); } catch (e) { /* ignore */ } }
+
+        function loadPosts(selectSlug) {
+            return api('blog/list').then(function (data) {
+                state.posts = data.posts || [];
+                var list = $('post-list');
+                if (!state.posts.length) {
+                    list.innerHTML = '<li class="bl-empty">No posts yet. Write your first one →</li>';
+                    return;
+                }
+                list.innerHTML = state.posts.map(function (p) {
+                    return '<li><button type="button" class="bl-item" data-slug="' + esc(p.slug) + '">' +
+                        '<strong>' + esc(p.title) + '</strong>' +
+                        '<span><span class="pill ' + (p.status === 'published' ? 'pub' : 'draft') + '">' + (p.status === 'published' ? 'Live' : 'Draft') + '</span>' + esc(p.date || '') + '</span>' +
+                        '</button></li>';
+                }).join('');
+                highlightList(selectSlug);
+            }).catch(function (e) {
+                $('post-list').innerHTML = '<li class="bl-empty">' + esc(e.message) + '</li>';
+            });
+        }
+
+        function highlightList(slug) {
+            var current = slug || state.originalSlug;
+            [].forEach.call(document.querySelectorAll('.bl-item'), function (b) {
+                b.classList.toggle('active', b.getAttribute('data-slug') === current);
+            });
+        }
+
+        $('post-list').addEventListener('click', function (e) {
+            var btn = e.target.closest('.bl-item');
+            if (!btn) return;
+            if (state.dirty && !confirm('Discard the unsaved changes in the editor?')) return;
+            var slug = btn.getAttribute('data-slug');
+            api('blog/get?slug=' + encodeURIComponent(slug)).then(function (data) {
+                fill(data.post);
+                state.originalSlug = data.post.slug;
+                state.dirty = false;
+                state.slugTouched = true;
+                state.titleTouched = true;
+                setStatus(data.post.status, data.post.slug);
+                highlightList();
+                clearBackup();
+                refreshPreview();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }).catch(function (err) { toast(err.message, 'err'); });
+        });
+
+        $('new-post').addEventListener('click', function () { newPost(false); });
+
+        f.body.addEventListener('input', function () { syncFromText(); updateStats(); markDirty(); schedulePreview(); });
+        f.title.addEventListener('input', function () {
+            state.titleTouched = !!f.title.value;
+            if (!state.slugTouched && state.status === 'new') f.slug.value = slugify(f.title.value);
+            markDirty(); schedulePreview();
+        });
+        f.slug.addEventListener('input', function () { state.slugTouched = !!f.slug.value; markDirty(); });
+        f.slug.addEventListener('blur', function () { f.slug.value = slugify(f.slug.value) || slugify(f.title.value); });
+        [f.date, f.tags, f.summary].forEach(function (el) { el.addEventListener('input', function () { markDirty(); schedulePreview(); }); });
+
+        function save(status) {
+            var data = collect();
+            data.status = status;
+            data.originalSlug = state.originalSlug;
+            if (!data.body.trim()) { toast('Write the post text first.', 'err'); return; }
+            if (status === 'published' && state.status !== 'published' &&
+                !confirm('Publish "' + (data.title || readHeader(data.body).title || 'this post') + '" to your public blog now?')) return;
+            var btns = [$('btn-draft'), $('btn-publish')];
+            btns.forEach(function (b) { b.disabled = true; });
+            api('blog/save', { method: 'POST', json: data }).then(function (res) {
+                state.originalSlug = res.slug;
+                state.dirty = false;
+                state.slugTouched = true;
+                state.titleTouched = true;
+                f.slug.value = res.slug;
+                clearBackup();
+                setStatus(res.status, res.slug);
+                toast(res.status === 'published' ? 'Published — live at ' + res.url : 'Saved as draft (not public).', 'ok');
+                return loadPosts(res.slug);
+            }).catch(function (err) {
+                toast(err.message, 'err');
+            }).then(function () {
+                btns.forEach(function (b) { b.disabled = false; });
+            });
+        }
+
+        $('btn-publish').addEventListener('click', function () { save('published'); });
+        $('btn-draft').addEventListener('click', function () {
+            if (state.status === 'published' && !confirm('Take this post off the public blog and keep it as a draft?')) return;
+            save('draft');
+        });
+        $('btn-delete').addEventListener('click', function () {
+            if (!state.originalSlug) return;
+            if (!confirm('Delete this post permanently? This cannot be undone.')) return;
+            api('blog/delete', { method: 'POST', json: { slug: state.originalSlug } }).then(function () {
+                toast('Post deleted.', 'ok');
+                newPost(true);
+                loadPosts();
+            }).catch(function (err) { toast(err.message, 'err'); });
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (!(e.ctrlKey || e.metaKey) || $('panel-blog').hidden) return;
+            var k = e.key.toLowerCase();
+            if (k === 's') { e.preventDefault(); save(state.status === 'published' ? 'published' : 'draft'); }
+            if (document.activeElement !== f.body) return;
+            if (k === 'b') { e.preventDefault(); format('bold'); }
+            if (k === 'i') { e.preventDefault(); format('italic'); }
+            if (k === 'k') { e.preventDefault(); format('link'); }
+        });
+
+        window.addEventListener('beforeunload', function (e) {
+            if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        /* ---------- toolbar ---------- */
+        function insert(before, after, placeholder, block) {
+            var el = f.body;
+            var start = el.selectionStart, end = el.selectionEnd;
+            var value = el.value;
+            var selected = value.slice(start, end) || placeholder || '';
+            var prefix = '';
+            if (block) {
+                var lineStart = value.lastIndexOf('\n', start - 1) + 1;
+                if (start !== lineStart) prefix = '\n\n';
+                else if (lineStart > 0 && value[lineStart - 2] !== '\n') prefix = '\n';
+            }
+            var text = prefix + before + selected + after;
+            el.focus();
+            el.setRangeText(text, start, end, 'end');
+            var selStart = start + prefix.length + before.length;
+            el.setSelectionRange(selStart, selStart + selected.length);
+            el.dispatchEvent(new Event('input'));
+        }
+
+        function format(kind) {
+            switch (kind) {
+                case 'h2': return insert('## ', '\n\n', 'Section heading', true);
+                case 'h3': return insert('### ', '\n\n', 'Sub-heading', true);
+                case 'bold': return insert('**', '**', 'bold text');
+                case 'italic': return insert('*', '*', 'italic text');
+                case 'link': {
+                    var url = prompt('Link address (https://…)', 'https://');
+                    if (!url || url === 'https://') return;
+                    return insert('[', '](' + url.trim() + ')', 'link text');
+                }
+                case 'list': return insert('- ', '\n- Second point\n\n', 'First point', true);
+                case 'olist': return insert('1. ', '\n2. Second step\n\n', 'First step', true);
+                case 'cards': return insert('- **', ':** What it means for this area.\n- **Second label:** Description.\n- **Third label:** Description.\n\n', 'Label', true);
+                case 'quote': return insert('> ', '\n\n', 'A short, memorable sentence from your post.', true);
+                case 'key': return insert('> [!KEY] Key takeaways\n> - ', '\n> - Second takeaway\n> - Third takeaway\n\n', 'First takeaway', true);
+                case 'table': return insert('| Column | Column |\n|---|---|\n| ', ' | Value |\n\n', 'Value', true);
+                case 'image': {
+                    var src = prompt('Image link (https://…)', 'https://');
+                    if (!src || src === 'https://') return;
+                    return insert('![', '](' + src.trim() + ' "Caption")\n\n', 'Image description', true);
+                }
+                case 'code': return insert('```\n', '\n```\n\n', 'code here', true);
+                case 'refs': return insert('---\n\n## References and further reading\n\n1. [', '](https://example.com), date.\n\n', 'Source title', true);
+            }
+        }
+
+        [].forEach.call(document.querySelectorAll('[data-md]'), function (b) {
+            b.addEventListener('click', function () { format(b.getAttribute('data-md')); });
+        });
+
+        /* ---------- import file ---------- */
+        $('import-btn').addEventListener('click', function () { $('import-file').click(); });
+        $('import-file').addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            this.value = '';
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { toast('That file is larger than 2 MB.', 'err'); return; }
+            file.text().then(function (text) {
+                var md = /\.html?$/i.test(file.name) || /^\s*<(!doctype|html|body|article|div|p|h1)/i.test(text) ? htmlToMarkdown(text) : text;
+                if (f.body.value.trim() && !confirm('Replace the text in the editor with "' + file.name + '"?')) return;
+                f.body.value = md.trim() + '\n';
+                state.titleTouched = false;
+                f.body.dispatchEvent(new Event('input'));
+                toast('Imported ' + file.name + '. Check the preview, then publish.', 'ok');
+            });
+        });
+
+        function htmlToMarkdown(html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            [].forEach.call(doc.querySelectorAll('script,style,noscript,nav,header,footer,iframe,form,button,svg'), function (n) { n.remove(); });
+            var root = doc.querySelector('article') || doc.querySelector('main') || doc.body;
+            var titleEl = root.querySelector('h1') || doc.querySelector('h1');
+            var docTitle = (titleEl && titleEl.textContent.trim()) || (doc.title || '').trim();
+
+            function inl(node) {
+                var out = '';
+                node.childNodes.forEach(function (c) {
+                    if (c.nodeType === 3) { out += c.textContent.replace(/\s+/g, ' '); return; }
+                    if (c.nodeType !== 1) return;
+                    var tag = c.tagName.toLowerCase();
+                    var inner = inl(c);
+                    if (tag === 'strong' || tag === 'b') out += inner.trim() ? '**' + inner.trim() + '** ' : '';
+                    else if (tag === 'em' || tag === 'i') out += inner.trim() ? '*' + inner.trim() + '* ' : '';
+                    else if (tag === 'code') out += '`' + c.textContent + '`';
+                    else if (tag === 'a') {
+                        var href = c.getAttribute('href') || '';
+                        out += /^(https?:|mailto:|\/|#)/i.test(href) ? '[' + inner.trim() + '](' + href + ')' : inner;
+                    }
+                    else if (tag === 'br') out += '  \n';
+                    else if (tag === 'img') out += '![' + (c.getAttribute('alt') || '') + '](' + (c.getAttribute('src') || '') + ')';
+                    else out += inner;
+                });
+                return out.replace(/ +([.,;:!?])/g, '$1');
+            }
+
+            var blocks = [];
+            function walk(node) {
+                node.childNodes.forEach(function (c) {
+                    if (c.nodeType === 3) { if (c.textContent.trim()) blocks.push(c.textContent.trim()); return; }
+                    if (c.nodeType !== 1) return;
+                    var tag = c.tagName.toLowerCase();
+                    var m = tag.match(/^h([1-6])$/);
+                    if (m) {
+                        var text = inl(c).trim();
+                        if (!text) return;
+                        if (m[1] === '1') { if (text !== docTitle) blocks.push('## ' + text); return; }
+                        blocks.push(new Array(Math.min(Number(m[1]), 4) + 1).join('#') + ' ' + text);
+                    }
+                    else if (tag === 'p') { var t = inl(c).trim(); if (t) blocks.push(t); }
+                    else if (tag === 'ul' || tag === 'ol') {
+                        var n = 0;
+                        blocks.push([].map.call(c.children, function (li) {
+                            n++;
+                            return (tag === 'ol' ? n + '. ' : '- ') + inl(li).trim();
+                        }).join('\n'));
+                    }
+                    else if (tag === 'blockquote') blocks.push(inl(c).trim().split('\n').map(function (l) { return '> ' + l; }).join('\n'));
+                    else if (tag === 'pre') blocks.push('```\n' + c.textContent.replace(/\n$/, '') + '\n```');
+                    else if (tag === 'hr') blocks.push('---');
+                    else if (tag === 'img') blocks.push('![' + (c.getAttribute('alt') || '') + '](' + (c.getAttribute('src') || '') + ')');
+                    else if (tag === 'figure') {
+                        var img = c.querySelector('img');
+                        var cap = c.querySelector('figcaption');
+                        if (img) blocks.push('![' + (img.getAttribute('alt') || '') + '](' + (img.getAttribute('src') || '') + (cap ? ' "' + cap.textContent.trim().replace(/"/g, "'") + '"' : '') + ')');
+                    }
+                    else if (tag === 'table') {
+                        var rows = [].map.call(c.querySelectorAll('tr'), function (tr) {
+                            return '| ' + [].map.call(tr.children, function (td) { return inl(td).trim().replace(/\|/g, '/'); }).join(' | ') + ' |';
+                        });
+                        if (rows.length) {
+                            var cols = (rows[0].match(/\|/g) || []).length - 1;
+                            rows.splice(1, 0, '|' + new Array(cols + 1).join('---|'));
+                            blocks.push(rows.join('\n'));
+                        }
+                    }
+                    else walk(c);
+                });
+            }
+            walk(root);
+            var md = blocks.join('\n\n');
+            return (docTitle ? '# ' + docTitle + '\n\n' : '') + md;
+        }
+
+        /* ---------- preview ---------- */
+        var view = 'write';
+        var previewTimer;
+        function setView(v) {
+            view = v;
+            [].forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+                b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v));
+            });
+            $('panes').classList.toggle('split', v === 'split');
+            f.body.hidden = v === 'preview';
+            $('preview').hidden = v === 'write';
+            if (v !== 'write') refreshPreview();
+        }
+        [].forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+            b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+        });
+
+        function schedulePreview() {
+            if (view === 'write') return;
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(refreshPreview, 700);
+        }
+
+        function refreshPreview() {
+            if (view === 'write') return;
+            var data = collect();
+            if (!data.body.trim()) {
+                $('preview').srcdoc = '<body style="background:#08090b;color:#6f747c;font-family:sans-serif;padding:40px">Start writing to see the preview.</body>';
+                return;
+            }
+            if (!data.slug) data.slug = slugify(data.title || readHeader(data.body).title) || 'preview';
+            api('blog/preview', { method: 'POST', json: data, raw: true }).then(function (html) {
+                var frame = $('preview');
+                var y = 0;
+                try { y = frame.contentWindow.scrollY; } catch (e) { /* ignore */ }
+                frame.srcdoc = html;
+                frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) { /* ignore */ } };
+            }).catch(function (err) {
+                $('preview').srcdoc = '<body style="background:#08090b;color:#ff8a8a;font-family:sans-serif;padding:40px">' + esc(err.message) + '</body>';
+            });
+        }
+
+        /* ---------- restore backup ---------- */
+        (function () {
+            var backup = null;
+            try { backup = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { /* ignore */ }
+            if (!backup || !backup.fields || !String(backup.fields.body || '').trim()) return;
+            $('restore').hidden = false;
+            $('restore-yes').addEventListener('click', function () {
+                fill(backup.fields);
+                state.originalSlug = backup.originalSlug || '';
+                state.slugTouched = !!backup.fields.slug;
+                state.titleTouched = !!backup.fields.title;
+                state.dirty = true;
+                setStatus(state.originalSlug ? 'draft' : 'new', state.originalSlug);
+                if (state.originalSlug) {
+                    var match = state.posts.filter(function (p) { return p.slug === state.originalSlug; })[0];
+                    if (match) setStatus(match.status, match.slug);
+                }
+                $('restore').hidden = true;
+                highlightList();
+            });
+            $('restore-no').addEventListener('click', function () { clearBackup(); $('restore').hidden = true; });
+        })();
+
+        /* ================= RESOURCES ================= */
+
+        var picked = [];
+        function showPicked() {
+            $('rs-file-list').innerHTML = picked.map(function (file) {
+                return '<li><i class="fas fa-file-code"></i> ' + esc(file.name) + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB</li>';
+            }).join('');
+        }
+        $('rs-files').addEventListener('change', function () { picked = [].slice.call(this.files || []); showPicked(); });
+        var drop = $('rs-drop');
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+        });
+        drop.addEventListener('drop', function (e) {
+            picked = [].slice.call(e.dataTransfer.files || []).filter(function (file) { return /\.html?$/i.test(file.name); });
+            if (!picked.length) toast('Only .html files can be uploaded as resources.', 'err');
+            showPicked();
+        });
+
+        $('rs-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var topic = $('rs-topic').value.trim();
+            if (!topic) { toast('Enter a topic.', 'err'); return; }
+            if (!picked.length) { toast('Choose at least one .html file.', 'err'); return; }
+            var fd = new FormData();
+            fd.append('topic', topic);
+            picked.forEach(function (file) { fd.append('file', file); });
+            $('rs-submit').disabled = true;
+            api('upload', { method: 'POST', body: fd }).then(function (res) {
+                var msg = 'Published ' + res.saved.length + ' file' + (res.saved.length === 1 ? '' : 's') + '.';
+                if (res.rejected && res.rejected.length) msg += ' Skipped: ' + res.rejected.map(function (r) { return r.name; }).join(', ');
+                toast(msg, 'ok');
+                picked = [];
+                $('rs-files').value = '';
+                showPicked();
+                loadResources();
+            }).catch(function (err) { toast(err.message, 'err'); }).then(function () { $('rs-submit').disabled = false; });
+        });
+
+        function loadResources() {
+            api('list').then(function (data) {
+                var docs = data.docs || [];
+                var groups = {};
+                docs.forEach(function (d) { (groups[d.topic] = groups[d.topic] || []).push(d); });
+                $('rs-topics').innerHTML = Object.keys(groups).map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
+                if (!docs.length) { $('rs-list').innerHTML = '<p class="bl-empty">Nothing uploaded yet.</p>'; return; }
+                $('rs-list').innerHTML = Object.keys(groups).sort().map(function (topic) {
+                    return '<div class="rs-topic"><h3>' + esc(topic) + '</h3>' + groups[topic].map(function (d) {
+                        var date = d.uploaded ? new Date(d.uploaded).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                        return '<div class="rs-doc"><i class="fas fa-file-lines"></i><div><strong>' + esc(d.title) + '</strong>' +
+                            '<span>' + esc(date) + ' · ' + Math.max(1, Math.round((d.size || 0) / 1024)) + ' KB</span></div>' +
+                            '<div class="acts">' +
+                            '<a class="st-btn small" href="' + esc(d.readUrl || d.url) + '" target="_blank" rel="noopener"><i class="fas fa-eye"></i> Open</a>' +
+                            '<button class="st-btn small" type="button" data-copy="' + esc(d.readUrl || d.url) + '"><i class="fas fa-link"></i></button>' +
+                            '<button class="st-btn small danger" type="button" data-del="' + esc(d.id) + '" data-title="' + esc(d.title) + '"><i class="fas fa-trash"></i></button>' +
+                            '</div></div>';
+                    }).join('') + '</div>';
+                }).join('');
+            }).catch(function (err) { $('rs-list').innerHTML = '<p class="bl-empty">' + esc(err.message) + '</p>'; });
+        }
+
+        $('rs-list').addEventListener('click', function (e) {
+            var copy = e.target.closest('[data-copy]');
+            if (copy) {
+                var link = location.origin + copy.getAttribute('data-copy');
+                (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () {
+                    toast('Link copied.', 'ok');
+                }, function () { toast(link); });
+                return;
+            }
+            var del = e.target.closest('[data-del]');
+            if (!del) return;
+            if (!confirm('Delete "' + del.getAttribute('data-title') + '" from your public resources?')) return;
+            api('delete', { method: 'POST', json: { id: del.getAttribute('data-del') } }).then(function () {
+                toast('Deleted.', 'ok');
+                loadResources();
+            }).catch(function (err) { toast(err.message, 'err'); });
+        });
+
+        /* ---------------- start ---------------- */
+        fill({ date: today() });
+        setStatus('new');
+        loadPosts();
+        if (location.hash === '#resources') showTab('res');
+    })();
+    </script>
+</body>
+</html>

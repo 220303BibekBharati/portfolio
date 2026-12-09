@@ -26,3 +26,16 @@ Server code: `functions/resources/_middleware.js`.
 2. **Variables and Secrets** → Secret `RESOURCES_PASSWORD` (use a long one).
    Optional Secret `SESSION_SECRET` = any long random string.
 3. Redeploy.
+
+## Studio (blog + resources in one place)
+
+Open **https://bibekbharati.com.np/admin** (or `/resources/studio`) and sign in with the owner password.
+
+- **Blog tab** — write or paste a post in Markdown (or import a `.md`, `.txt` or `.html` file). It is
+  turned into the blog design automatically: `# Title`, an `*date | tags*` line, `##` numbered sections
+  with a contents sidebar, `> [!KEY]` takeaway boxes, `- **Label:** text` card grids, tables, images and
+  a `## References` list. Save as a draft (private) or publish to `/blog/<address>/`.
+- **Resources tab** — upload `.html` research files by topic; they appear on `/resources/` in the reader.
+
+Posts are stored in the same `RESOURCES_KV` namespace (`post:<slug>`), so no extra setup is needed.
+`functions/blog/_middleware.js` serves published posts and adds them to `/blog/`; drafts are never public.

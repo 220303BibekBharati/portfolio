@@ -74,8 +74,8 @@
                     body: JSON.stringify({ password: input.value })
                 }).then(function (res) {
                     if (res.ok) {
-                        // Reload the page that was requested; it's now unlocked.
-                        location.replace('/resources/');
+                        // Signed in: open the studio (or reload the studio if that's where we are).
+                        location.replace('/resources/studio');
                         return;
                     }
                     return res.json().catch(function () { return {}; }).then(function (data) {

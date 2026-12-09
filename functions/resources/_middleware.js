@@ -8,12 +8,23 @@
  *
  *   RESOURCES_PASSWORD   (secret)  owner password
  *   SESSION_SECRET       (secret, optional) extra random string to sign the login cookie
- *   RESOURCES_KV         (binding) KV namespace for documents + login throttling
+ *   RESOURCES_KV         (binding) KV namespace for documents, blog posts + login throttling
+ *
+ * Studio:     /resources/studio (owner only) is one page to write blog posts and upload resources.
+ *             Blog posts are stored as Markdown under "post:<slug>" and rendered by lib/blog-render.js;
+ *             functions/blog serves the published ones at /blog/<slug>/.
  */
+
+import {
+    renderPostPage, extractHeader, splitTags, renderBody, readMinutes, autoSummary,
+    slugify as slugifyPost,
+} from '../../lib/blog-render.js';
 
 const COOKIE = '__Host-res_owner';
 const SESSION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 const DOC_PREFIX = 'doc:';
+const POST_PREFIX = 'post:';
+const MAX_POST_CHARS = 300000;
 const MAX_DOC_BYTES = 25 * 1024 * 1024; // Cloudflare KV value limit
 
 // Brute-force protection
@@ -103,11 +114,29 @@ export async function onRequest(context) {
             return path === '/api/upload' ? upload(request, env) : remove(request, env);
         }
 
-        // Owner login entry point: shows the password screen, or goes back to the library.
+        if (path.startsWith('/api/blog/')) {
+            const problem = configProblem(env);
+            if (problem) return json({ error: problem }, 503);
+            if (!(await isOwner(request, env))) return json({ error: 'Owner login required' }, 401);
+            return blogApi(context, path.slice('/api/blog/'.length), url);
+        }
+
+        // Owner studio: blog editor + resource uploads. Visitors get the password screen.
+        if (path === '/studio' || path === '/studio/' || path === '/studio.html') {
+            const problem = configProblem(env);
+            if (problem || !(await isOwner(request, env))) return lockedPage(context, problem ? 503 : 401);
+            const res = await env.ASSETS.fetch(new URL('/resources/studio', request.url));
+            return new Response(res.body, {
+                status: res.ok ? 200 : 500,
+                headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
+            });
+        }
+
+        // Owner login entry point: shows the password screen, or goes to the studio.
         if (path === '/admin' || path.startsWith('/admin/')) {
             const problem = configProblem(env);
             if (!problem && await isOwner(request, env)) {
-                return new Response(null, { status: 303, headers: { Location: '/resources/', ...PRIVATE_HEADERS } });
+                return new Response(null, { status: 303, headers: { Location: '/resources/studio', ...PRIVATE_HEADERS } });
             }
             return lockedPage(context, problem ? 503 : 401);
         }
@@ -138,6 +167,147 @@ export async function onRequest(context) {
         return withHeaders(res, PUBLIC_HEADERS);
     } catch (err) {
         return json({ error: 'Server error' }, 500);
+    }
+}
+
+/* =========================================================
+   Blog API (owner only)
+   ========================================================= */
+
+async function blogApi(context, action, url) {
+    const { request, env } = context;
+    const method = request.method;
+
+    if (action === 'list' && method === 'GET') {
+        const posts = [];
+        let cursor;
+        do {
+            const page = await env.RESOURCES_KV.list({ prefix: POST_PREFIX, cursor });
+            for (const k of page.keys) posts.push({ slug: k.name.slice(POST_PREFIX.length), ...(k.metadata || {}) });
+            cursor = page.list_complete ? undefined : page.cursor;
+        } while (cursor);
+        posts.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+        return json({ posts });
+    }
+
+    if (action === 'get' && method === 'GET') {
+        const slug = url.searchParams.get('slug') || '';
+        if (!/^[a-z0-9-]{1,80}$/.test(slug)) return json({ error: 'Invalid post address' }, 400);
+        const raw = await env.RESOURCES_KV.get(POST_PREFIX + slug);
+        if (!raw) return json({ error: 'Post not found' }, 404);
+        return json({ post: JSON.parse(raw) });
+    }
+
+    if (method !== 'POST') return json({ error: 'Not found' }, 404);
+
+    let data;
+    try {
+        data = await request.json();
+    } catch {
+        return json({ error: 'Bad request' }, 400);
+    }
+
+    if (action === 'delete') {
+        const slug = String(data.slug || '');
+        if (!/^[a-z0-9-]{1,80}$/.test(slug)) return json({ error: 'Invalid post address' }, 400);
+        await env.RESOURCES_KV.delete(POST_PREFIX + slug);
+        return json({ ok: true });
+    }
+
+    if (action !== 'save' && action !== 'preview') return json({ error: 'Not found' }, 404);
+
+    const built = buildPost(data);
+    if (built.error) return json({ error: built.error }, 400);
+    const post = built.post;
+
+    if (action === 'preview') {
+        return new Response(renderPostPage(post, { preview: true }), {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
+        });
+    }
+
+    const original = /^[a-z0-9-]{1,80}$/.test(String(data.originalSlug || '')) ? data.originalSlug : '';
+    const existingRaw = await env.RESOURCES_KV.get(POST_PREFIX + post.slug);
+    if (existingRaw && post.slug !== original) {
+        return json({ error: `A post at /blog/${post.slug}/ already exists. Change the address (slug) or edit that post.` }, 409);
+    }
+    if (await isStaticPost(context, post.slug)) {
+        return json({ error: `/blog/${post.slug}/ is already used by a built-in page. Choose another address.` }, 409);
+    }
+
+    let created = post.updated;
+    const previous = existingRaw || (original ? await env.RESOURCES_KV.get(POST_PREFIX + original) : null);
+    if (previous) {
+        try { created = JSON.parse(previous).created || created; } catch { /* keep new date */ }
+    }
+    post.created = created;
+
+    await env.RESOURCES_KV.put(POST_PREFIX + post.slug, JSON.stringify(post), { metadata: postMetadata(post) });
+    if (original && original !== post.slug) await env.RESOURCES_KV.delete(POST_PREFIX + original);
+
+    return json({ ok: true, slug: post.slug, status: post.status, url: `/blog/${post.slug}/` });
+}
+
+function buildPost(data) {
+    const rawBody = String(data.body || '');
+    if (rawBody.length > MAX_POST_CHARS) return { error: 'The post is too long (300,000 characters max).' };
+
+    const header = extractHeader(rawBody);
+    const body = header.body.trim();
+    if (!body) return { error: 'Write the post text first.' };
+
+    const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+    const title = clean(data.title, 200) || header.title;
+    if (!title) return { error: 'Add a title (or start the text with "# Your title").' };
+
+    const slug = slugifyPost(data.slug || title);
+    if (!slug) return { error: 'The post address (slug) can only use letters, numbers and dashes.' };
+
+    let date = clean(data.date, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = header.date || new Date().toISOString().slice(0, 10);
+
+    const tagSource = Array.isArray(data.tags) ? data.tags.join(', ') : String(data.tags || '');
+    let tags = splitTags(tagSource).map(t => clean(t, 40)).filter(Boolean);
+    if (!tags.length) tags = header.tags.map(t => clean(t, 40)).filter(Boolean);
+
+    const status = data.status === 'published' ? 'published' : 'draft';
+    const summary = clean(data.summary, 300);
+
+    return {
+        post: {
+            slug, title, summary, tags: tags.slice(0, 6), date, status, body,
+            updated: new Date().toISOString(),
+        },
+    };
+}
+
+function postMetadata(post) {
+    const words = renderBody(post.body).words;
+    const meta = {
+        title: post.title.slice(0, 200),
+        summary: (post.summary || autoSummary(post.body, 220)).slice(0, 240),
+        tags: post.tags.slice(0, 4),
+        date: post.date,
+        status: post.status,
+        readMins: readMinutes(words),
+        updated: post.updated,
+    };
+    // KV metadata must stay under 1024 bytes
+    while (new TextEncoder().encode(JSON.stringify(meta)).length > 1000 && meta.summary.length > 20) {
+        meta.summary = meta.summary.slice(0, meta.summary.length - 40).replace(/\s+\S*$/, '') + '…';
+    }
+    return meta;
+}
+
+async function isStaticPost(context, slug) {
+    try {
+        const res = await context.env.ASSETS.fetch(new URL(`/blog/${slug}/`, context.request.url));
+        if (!res.ok) return false;
+        const text = await res.text();
+        return text.includes(`href="https://bibekbharati.com.np/blog/${slug}/"`);
+    } catch {
+        return false;
     }
 }
 
