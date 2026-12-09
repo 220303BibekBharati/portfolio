@@ -380,10 +380,10 @@ async function isStaticPost(context, slug) {
    ========================================================= */
 
 function adminKeyMatches(given, env) {
-    const actual = String(env.ADMIN_PATH || '');
+    const actual = String(env.ADMIN_PATH || '').trim();
     if (!/^[A-Za-z0-9_-]{16,128}$/.test(actual)) return false; // not set or too short: no login at all
     let decoded = '';
-    try { decoded = decodeURIComponent(String(given || '')); } catch { return false; }
+    try { decoded = decodeURIComponent(String(given || '')).trim(); } catch { return false; }
     return constantTimeEqual(decoded.padEnd(actual.length, '\u0000').slice(0, 256), actual) && decoded.length === actual.length;
 }
 
@@ -422,7 +422,7 @@ async function securityInfo(request, env) {
         sessionHours: SESSION_SECONDS / 3600,
         lockout: { freeAttempts: IP_FREE_ATTEMPTS, firstLockMinutes: IP_BASE_LOCK_SECONDS / 60, globalPerHour: GLOBAL_MAX_FAILURES },
         sessionSecretSet: Boolean(env.SESSION_SECRET),
-        adminKeySet: /^[A-Za-z0-9_-]{16,128}$/.test(String(env.ADMIN_PATH || '')),
+        adminKeySet: /^[A-Za-z0-9_-]{16,128}$/.test(String(env.ADMIN_PATH || '').trim()),
         passwordStrong: String(env.RESOURCES_PASSWORD || '').length >= 16,
     });
 }
