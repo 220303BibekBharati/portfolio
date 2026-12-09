@@ -201,21 +201,7 @@ export async function onRequest(context) {
                 return new Response(null, { status: 303, headers: { Location: '/resources/studio', ...PRIVATE_HEADERS } });
             }
             const key = path.startsWith('/login/') ? path.slice('/login/'.length).replace(/\/+$/, '') : '';
-            if (configProblem(env) || !adminKeyMatches(key, env)) {
-                // TEMPORARY troubleshooting signal (no secret data): is a usable key configured at all?
-                const raw = storedAdminKey(env);
-                const got = receivedAdminKey(key);
-                const res = notFound(raw && got ? `Link check: your link has ${got.length} characters after /resources/login/ — the saved key has ${raw.length}.` : '');
-                res.headers.set('X-Login-Check', configProblem(env) ? 'config-missing'
-                    : !raw ? 'key-not-set'
-                    : /\s/.test(raw) ? 'key-contains-a-space'
-                    : /[^\x21-\x7e]/.test(raw) ? 'key-has-non-english-or-emoji-characters'
-                    : ADMIN_KEY_BAD.test(raw) ? 'key-contains-one-of # ? / % backslash'
-                    : raw.length < 16 ? 'key-too-short'
-                    : raw.length > 128 ? 'key-too-long'
-                    : 'key-ok-link-mismatch');
-                return res;
-            }
+            if (configProblem(env) || !adminKeyMatches(key, env)) return notFound();
             return lockedPage(context, 401);
         }
 
