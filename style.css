@@ -1680,41 +1680,76 @@ a.contact-item:hover .contact-go {
         -webkit-text-stroke-width: 1.2px;
     }
 
+    /* Compact horizontal badge on phones */
     .badge-wrap {
-        padding-top: 24px;
+        padding-top: 0;
+        justify-content: flex-start;
+    }
+
+    .lanyard,
+    .badge-clip,
+    .badge-code {
+        display: none;
     }
 
     .id-badge {
-        width: min(100%, 236px);
-        padding: 10px 10px 14px;
-        border-radius: 20px;
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        grid-template-areas:
+            "photo top"
+            "photo body";
+        align-items: start;
+        column-gap: 14px;
+        width: 100%;
+        max-width: 380px;
+        padding: 10px;
+        border-radius: 18px;
+        transform: none;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge-wrap:hover .id-badge {
+        transform: none;
     }
 
     .badge-photo {
-        aspect-ratio: 413 / 400;
+        grid-area: photo;
+        aspect-ratio: 92 / 110;
+        border-radius: 12px;
+    }
+
+    .badge-top {
+        grid-area: top;
+        padding: 2px 0 6px;
+    }
+
+    .badge-body {
+        grid-area: body;
+        padding: 0;
     }
 
     .badge-name {
-        font-size: 1.3rem;
+        font-size: 1.15rem;
+    }
+
+    .badge-role {
+        font-size: 0.8rem;
+    }
+
+    .badge-fields {
+        margin-top: 8px;
+        padding-top: 8px;
+        gap: 8px;
     }
 
     .badge-org {
-        font-size: 0.58rem;
+        font-size: 0.56rem;
         letter-spacing: 0.1em;
         white-space: nowrap;
     }
 
     .badge-fields dd {
-        font-size: 0.78rem;
-    }
-
-    .badge-fields,
-    .badge-code {
-        margin-top: 10px;
-    }
-
-    .lanyard {
-        height: 130px;
+        font-size: 0.76rem;
     }
 
     .monitor {
