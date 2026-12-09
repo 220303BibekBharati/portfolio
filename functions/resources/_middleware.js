@@ -203,8 +203,9 @@ export async function onRequest(context) {
             const key = path.startsWith('/login/') ? path.slice('/login/'.length).replace(/\/+$/, '') : '';
             if (configProblem(env) || !adminKeyMatches(key, env)) {
                 // TEMPORARY troubleshooting signal (no secret data): is a usable key configured at all?
-                const res = notFound();
-                const raw = String(env.ADMIN_PATH || '').trim();
+                const raw = storedAdminKey(env);
+                const got = receivedAdminKey(key);
+                const res = notFound(raw && got ? `Link check: your link has ${got.length} characters after /resources/login/ — the saved key has ${raw.length}.` : '');
                 res.headers.set('X-Login-Check', configProblem(env) ? 'config-missing'
                     : !raw ? 'key-not-set'
                     : /\s/.test(raw) ? 'key-contains-a-space'
@@ -399,12 +400,25 @@ function validAdminKey(k) {
     return ADMIN_KEY_RE.test(k) && !ADMIN_KEY_BAD.test(k);
 }
 
+function storedAdminKey(env) {
+    let k = String(env.ADMIN_PATH || '').trim();
+    // tolerate a key pasted into Cloudflare with surrounding quotes
+    if (k.length > 2 && /^(["'`]).*\1$/.test(k)) k = k.slice(1, -1).trim();
+    return k;
+}
+
+function receivedAdminKey(given) {
+    try { return decodeURIComponent(String(given || '')).trim(); } catch { return ''; }
+}
+
+// Compared without regard to capital/small letters (phones often change them); with 16+ characters
+// that still leaves far more combinations than anyone could ever try.
 function adminKeyMatches(given, env) {
-    const actual = String(env.ADMIN_PATH || '').trim();
+    const actual = storedAdminKey(env);
     if (!validAdminKey(actual)) return false; // not set, too short or unusable in a link: no login at all
-    let decoded = '';
-    try { decoded = decodeURIComponent(String(given || '')).trim(); } catch { return false; }
-    return constantTimeEqual(decoded.padEnd(actual.length, '\u0000').slice(0, 256), actual) && decoded.length === actual.length;
+    const decoded = receivedAdminKey(given);
+    if (decoded.length !== actual.length) return false;
+    return constantTimeEqual(decoded.toLowerCase(), actual.toLowerCase());
 }
 
 async function sessionEpoch(env) {
@@ -442,13 +456,14 @@ async function securityInfo(request, env) {
         sessionHours: SESSION_SECONDS / 3600,
         lockout: { freeAttempts: IP_FREE_ATTEMPTS, firstLockMinutes: IP_BASE_LOCK_SECONDS / 60, globalPerHour: GLOBAL_MAX_FAILURES },
         sessionSecretSet: Boolean(env.SESSION_SECRET),
-        adminKeySet: validAdminKey(String(env.ADMIN_PATH || '').trim()),
+        adminKeySet: validAdminKey(storedAdminKey(env)),
         passwordStrong: String(env.RESOURCES_PASSWORD || '').length >= 16,
     });
 }
 
-function notFound() {
-    return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><body style="background:#08090b;color:#a9adb4;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0"><p>Page not found. <a href="/" style="color:#c6f36b">Go home</a></p></body>', {
+function notFound(hint = '') {
+    const extra = hint ? `<p style="font-size:13px;color:#6f747c;max-width:340px;text-align:center">${escapeHtml(hint)}</p>` : '';
+    return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><body style="background:#08090b;color:#a9adb4;font-family:system-ui,sans-serif;display:grid;place-items:center;align-content:center;gap:8px;min-height:90vh;margin:0;padding:20px"><p>Page not found. <a href="/" style="color:#c6f36b">Go home</a></p>' + extra + '</body>', {
         status: 404,
         headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
     });
