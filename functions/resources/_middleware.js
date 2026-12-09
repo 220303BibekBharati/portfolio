@@ -69,7 +69,7 @@ export async function onRequest(context) {
         }
 
         if (path.startsWith('/view/')) {
-            return viewDoc(path.slice('/view/'.length), env);
+            return viewDoc(path.slice('/view/'.length), env, url.searchParams.get('embed') === '1');
         }
 
         if (path.startsWith('/read/')) {
@@ -418,6 +418,7 @@ async function readerPage(context, raw) {
         size: meta.size || 0,
         uploaded: meta.uploaded || null,
         src: `/resources/view/${id}`,
+        embedSrc: `/resources/view/${id}?embed=1`,
         readUrl: `/resources/read/${id}`,
     };
     const html = (await tpl.text())
@@ -434,15 +435,54 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-async function viewDoc(id, env) {
+// Helper added only when a document is shown inside the reader (?embed=1). It hides a document's
+// own top toolbar, reports its sections/pages to the reader, follows "go to section" and "print".
+// The stored document itself is never modified.
+const EMBED_HEAD = '<style id="reader-embed">body>header.toolbar{display:none!important}html{scroll-padding-top:16px!important}</style>';
+const EMBED_SCRIPT = `<script id="reader-embed-js">(function(){
+if(window.parent===window)return;
+function post(m){m.__reader=1;try{parent.postMessage(m,"*")}catch(e){}}
+function skip(n){return /^(INPUT|SELECT|BUTTON|A|OPTION|LABEL|SCRIPT|STYLE|SVG|IMAGE|PATH)$/i.test(n.tagName)||(n.closest&&n.closest("header.toolbar"))}
+function sections(){
+ var list=[].slice.call(document.querySelectorAll("[id][aria-label]")).filter(function(n){return !skip(n)});
+ if(!list.length)list=[].slice.call(document.querySelectorAll("h1[id],h2[id]")).filter(function(n){return !skip(n)});
+ return list.slice(0,200);
+}
+function init(){
+ var nodes=sections();
+ var pages=document.querySelectorAll(".page").length||0;
+ post({type:"sections",pages:pages,items:nodes.map(function(n){return{id:n.id,label:(n.getAttribute("aria-label")||n.textContent||"").replace(/\\s+/g," ").trim().slice(0,140)}})});
+ if("IntersectionObserver" in window&&nodes.length){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)post({type:"active",id:e.target.id})})},{rootMargin:"-20% 0px -60% 0px",threshold:0});
+  nodes.forEach(function(n){io.observe(n)});
+ }
+}
+window.addEventListener("message",function(e){
+ if(e.source!==window.parent||!e.data||!e.data.__reader)return;
+ if(e.data.type==="goto"){var el=document.getElementById(e.data.id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+ if(e.data.type==="print")window.print();
+});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();<\/script>`;
+
+function injectEmbed(html) {
+    const head = html.search(/<\/head>/i);
+    if (head !== -1) html = html.slice(0, head) + EMBED_HEAD + html.slice(head);
+    else html = EMBED_HEAD + html;
+    const end = html.toLowerCase().lastIndexOf('</body>');
+    return end !== -1 ? html.slice(0, end) + EMBED_SCRIPT + html.slice(end) : html + EMBED_SCRIPT;
+}
+
+async function viewDoc(id, env, embed = false) {
     const decoded = parseDocId(id);
     if (!decoded || !env.RESOURCES_KV) {
         return new Response('Not found', { status: 404, headers: PUBLIC_HEADERS });
     }
-    const html = await env.RESOURCES_KV.get(DOC_PREFIX + decoded, 'text');
+    let html = await env.RESOURCES_KV.get(DOC_PREFIX + decoded, 'text');
     if (html === null) {
         return new Response('Document not found', { status: 404, headers: PUBLIC_HEADERS });
     }
+    if (embed) html = injectEmbed(html);
     return new Response(html, {
         headers: {
             ...BASE_HEADERS,

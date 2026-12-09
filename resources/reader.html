@@ -3,63 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#08090b">
-    <meta name="description" content="{{TITLE}} — research by Bibek Bharati ({{TOPIC}}).">
+    <meta name="theme-color" content="#0d0f12">
+    <meta name="author" content="Bibek Bharati">
+    <meta name="description" content="{{TITLE}} — research paper by Bibek Bharati ({{TOPIC}}).">
+    <meta property="og:type" content="article">
     <meta property="og:title" content="{{TITLE}}">
-    <meta property="og:description" content="Research by Bibek Bharati · {{TOPIC}}">
+    <meta property="og:description" content="Research paper by Bibek Bharati · {{TOPIC}}">
     <meta property="og:image" content="https://bibekbharati.com.np/assets/bibek-bharati.jpg">
     <title>{{TITLE}} | Bibek Bharati</title>
     <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=20261209c">
-    <link rel="stylesheet" href="/vault.css?v=20261209c">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=20261209d">
+    <link rel="stylesheet" href="/vault.css?v=20261209d">
 </head>
-<body class="vault-body reader-body">
-    <header class="reader-bar">
-        <a href="/resources/" class="reader-back" aria-label="Back to library">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Library</span>
+<body class="vault-body rd-body">
+    <header class="rd-top">
+        <a href="/" class="rd-brand" aria-label="Bibek Bharati — portfolio">
+            <span class="brand-mark">B</span>
+            <span class="rd-brand-text">Bibek Bharati <em>Research</em></span>
         </a>
 
-        <div class="reader-heading">
-            <div class="reader-meta">
-                <span class="reader-topic"><i class="fas fa-folder" aria-hidden="true"></i> {{TOPIC}}</span>
-                <span class="reader-details" id="reader-details"></span>
-            </div>
-            <h1 class="reader-title">{{TITLE}}</h1>
-        </div>
+        <nav class="rd-crumbs" aria-label="Breadcrumb">
+            <a href="/resources/">Resources</a>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <span>{{TOPIC}}</span>
+        </nav>
 
-        <div class="reader-actions">
-            <button type="button" class="reader-btn zoom-btn" id="zoom-btn" aria-pressed="false" title="Show pages at full size">
+        <div class="rd-top-actions">
+            <button type="button" class="rd-icon-btn rd-zoom" id="zoom-btn" aria-pressed="false" title="Show pages at full size">
                 <i class="fas fa-magnifying-glass-plus" aria-hidden="true"></i><span>Zoom</span>
             </button>
-            <button type="button" class="reader-btn" id="share-btn" title="Share link">
-                <i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span>
+            <button type="button" class="rd-icon-btn rd-info-toggle" id="info-btn" aria-controls="rd-side" aria-expanded="false" title="Paper details and contents">
+                <i class="fas fa-list-ul" aria-hidden="true"></i><span>Contents</span>
             </button>
-            <button type="button" class="reader-btn hide-sm" id="download-btn" title="Download HTML">
-                <i class="fas fa-download" aria-hidden="true"></i><span>Download</span>
-            </button>
-            <a class="reader-btn" id="full-btn" href="#" target="_blank" rel="noopener" title="Open full screen">
-                <i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>Full screen</span>
-            </a>
+            <a href="/resources/" class="rd-icon-btn rd-back-sm" aria-label="Back to resources"><i class="fas fa-xmark" aria-hidden="true"></i></a>
         </div>
     </header>
 
-    <main class="reader-stage">
-        <div class="reader-loading" id="reader-loading" aria-hidden="true">
-            <span class="pulse"></span> Loading document…
+    <div class="rd-layout">
+        <aside class="rd-side" id="rd-side" aria-label="Paper details">
+            <div class="rd-side-inner">
+                <button type="button" class="rd-sheet-close" id="sheet-close" aria-label="Close panel"><span></span></button>
+
+                <section class="rd-paper">
+                    <span class="rd-kicker">Research paper · {{TOPIC}}</span>
+                    <h1 class="rd-title">{{TITLE}}</h1>
+
+                    <div class="rd-author">
+                        <img src="/assets/bibek-bharati.webp" alt="" width="44" height="44">
+                        <div>
+                            <strong>Bibek Bharati</strong>
+                            <span>MSc Cyber Security Management · Coventry University</span>
+                        </div>
+                    </div>
+
+                    <dl class="rd-facts">
+                        <div><dt>Published</dt><dd id="fact-date">—</dd></div>
+                        <div><dt>Pages</dt><dd id="fact-pages">—</dd></div>
+                        <div><dt>Format</dt><dd id="fact-format">HTML</dd></div>
+                    </dl>
+
+                    <div class="rd-actions">
+                        <button type="button" class="rd-btn rd-btn-primary" id="print-btn">
+                            <i class="fas fa-file-pdf" aria-hidden="true"></i> Print / Save as PDF
+                        </button>
+                        <div class="rd-actions-row">
+                            <button type="button" class="rd-btn" id="cite-btn"><i class="fas fa-quote-right" aria-hidden="true"></i> Cite</button>
+                            <button type="button" class="rd-btn" id="share-btn"><i class="fas fa-share-nodes" aria-hidden="true"></i> Share</button>
+                            <button type="button" class="rd-btn" id="download-btn"><i class="fas fa-download" aria-hidden="true"></i> Download</button>
+                        </div>
+                    </div>
+                </section>
+
+                <nav class="rd-toc" id="rd-toc" aria-labelledby="toc-title" hidden>
+                    <h2 id="toc-title">Contents</h2>
+                    <ol id="toc-list"></ol>
+                </nav>
+
+                <a class="rd-fullscreen" id="full-btn" href="#" target="_blank" rel="noopener">
+                    <i class="fas fa-up-right-from-square" aria-hidden="true"></i> Open document on its own
+                </a>
+            </div>
+        </aside>
+
+        <main class="rd-viewer">
+            <div class="rd-loading" id="rd-loading" aria-hidden="true"><span class="pulse"></span> Loading paper…</div>
+            <div class="rd-scroll" id="rd-scroll">
+                <iframe id="rd-frame"
+                        title="{{TITLE}}"
+                        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
+                        referrerpolicy="same-origin"></iframe>
+            </div>
+            <div class="rd-pagepill" id="rd-pagepill" hidden aria-live="polite"></div>
+        </main>
+    </div>
+
+    <div class="rd-backdrop" id="rd-backdrop" hidden></div>
+
+    <div class="rd-modal" id="cite-modal" role="dialog" aria-modal="true" aria-labelledby="cite-title" hidden>
+        <div class="rd-modal-card">
+            <div class="rd-modal-head">
+                <h2 id="cite-title">Cite this paper</h2>
+                <button type="button" class="rd-icon-btn" data-close aria-label="Close"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="rd-cite-tabs" role="tablist">
+                <button type="button" role="tab" class="active" data-style="apa">APA 7</button>
+                <button type="button" role="tab" data-style="harvard">Harvard</button>
+                <button type="button" role="tab" data-style="bibtex">BibTeX</button>
+            </div>
+            <pre class="rd-cite-text" id="cite-text"></pre>
+            <button type="button" class="rd-btn rd-btn-primary" id="cite-copy"><i class="fas fa-copy"></i> Copy citation</button>
         </div>
-        <div class="reader-scroll" id="reader-scroll">
-            <iframe id="reader-frame"
-                    title="{{TITLE}}"
-                    sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"
-                    referrerpolicy="same-origin"></iframe>
-        </div>
-    </main>
+    </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script id="doc-data" type="application/json">{{DATA}}</script>
-    <script src="/resources/reader.js?v=20261209c"></script>
+    <script src="/resources/reader.js?v=20261209d"></script>
 </body>
 </html>
