@@ -201,7 +201,17 @@ export async function onRequest(context) {
                 return new Response(null, { status: 303, headers: { Location: '/resources/studio', ...PRIVATE_HEADERS } });
             }
             const key = path.startsWith('/login/') ? path.slice('/login/'.length).replace(/\/+$/, '') : '';
-            if (configProblem(env) || !adminKeyMatches(key, env)) return notFound();
+            if (configProblem(env) || !adminKeyMatches(key, env)) {
+                // TEMPORARY troubleshooting signal (no secret data): is a usable key configured at all?
+                const res = notFound();
+                const raw = String(env.ADMIN_PATH || '').trim();
+                res.headers.set('X-Login-Check', configProblem(env) ? 'config-missing'
+                    : !raw ? 'key-not-set'
+                    : raw.length < 16 ? 'key-too-short'
+                    : !/^[A-Za-z0-9_-]+$/.test(raw) ? 'key-has-invalid-characters'
+                    : 'key-ok-link-mismatch');
+                return res;
+            }
             return lockedPage(context, 401);
         }
 
