@@ -1,0 +1,7 @@
+# Always revalidate CSS/JS/HTML so visitors get updates immediately (ETags keep it cheap)
+/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
