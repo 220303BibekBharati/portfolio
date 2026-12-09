@@ -1,35 +1,59 @@
 /**
- * Private resources area — runs on Cloudflare Pages Functions for /resources and /resources/*.
+ * Resources area — Cloudflare Pages Function for /resources and /resources/*.
  *
- * Everything under /resources is locked behind a password that lives ONLY in Cloudflare
- * (environment secret RESOURCES_PASSWORD). Uploaded HTML documents are stored in a
- * Cloudflare KV namespace bound as RESOURCES_KV — never in the public GitHub repo.
+ * PUBLIC (anyone):     /resources/                 library page
+ *                      GET  /resources/api/list    list of documents
+ *                      GET  /resources/view/<t>/<d> an uploaded document
  *
- * Routes (all relative to /resources):
- *   POST /api/login           { password }            -> sets session cookie
- *   POST /api/logout                                  -> clears session cookie
- *   GET  /api/list                                    -> topics + documents
- *   POST /api/upload          multipart: topic, file[] -> stores HTML docs
- *   POST /api/delete          { key }                 -> removes a doc
- *   GET  /view/<topic>/<doc>                          -> serves an uploaded HTML doc
- *   anything else                                     -> static files in /resources (dashboard)
+ * OWNER ONLY:          /resources/admin/           upload + delete dashboard
+ *                      POST /resources/api/upload
+ *                      POST /resources/api/delete
+ *
+ * Owner login needs BOTH the password and a 6-digit code from an authenticator app (TOTP).
+ * Failed logins are rate-limited per IP and globally. Nothing secret lives in this file:
+ *
+ *   RESOURCES_PASSWORD   (secret)  owner password, at least 12 characters
+ *   OWNER_TOTP_SECRET    (secret)  base32 authenticator key  (node tools/setup-2fa.mjs)
+ *   SESSION_SECRET       (secret)  random string used to sign the login cookie
+ *   RESOURCES_KV         (binding) KV namespace for documents + login throttling
  */
 
-const COOKIE = '__Host-res_session';
-const SESSION_SECONDS = 60 * 60 * 24 * 14; // 14 days
+const COOKIE = '__Host-res_owner';
+const SESSION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 const DOC_PREFIX = 'doc:';
 const MAX_DOC_BYTES = 25 * 1024 * 1024; // Cloudflare KV value limit
+const MIN_PASSWORD_LENGTH = 12;
+
+// Brute-force protection
+const IP_FREE_ATTEMPTS = 5;            // failures allowed before an IP is locked
+const IP_BASE_LOCK_SECONDS = 15 * 60;  // first lock 15 min, doubling each further failure (max 16 h)
+const GLOBAL_MAX_FAILURES = 50;        // failures per hour across all IPs before login pauses
+const GLOBAL_WINDOW_SECONDS = 60 * 60;
+
 const encoder = new TextEncoder();
 
-const PRIVATE_HEADERS = {
-    'Cache-Control': 'private, no-store',
-    'X-Robots-Tag': 'noindex, nofollow',
+const BASE_HEADERS = {
+    'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'same-origin',
 };
 
-// Uploaded pages run sandboxed: scripts work, but they get an opaque origin, so they can't
-// touch the session or call this API even if a document contains third-party code.
-const VIEW_CSP = 'sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
+const PRIVATE_HEADERS = {
+    ...BASE_HEADERS,
+    'Cache-Control': 'private, no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "frame-ancestors 'none'",
+};
+
+const PUBLIC_HEADERS = {
+    ...BASE_HEADERS,
+    'Cache-Control': 'no-cache',
+    'X-Frame-Options': 'SAMEORIGIN',
+};
+
+// Uploaded pages run sandboxed: scripts work, but they get an opaque origin, so they can never
+// read the owner's session or call the upload/delete API, even if a document contains bad code.
+const VIEW_CSP = "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads; frame-ancestors 'self'";
 
 export async function onRequest(context) {
     const { request, env } = context;
@@ -37,12 +61,20 @@ export async function onRequest(context) {
     const path = url.pathname.replace(/^\/resources/, '') || '/';
 
     try {
-        if (!env.RESOURCES_PASSWORD) {
-            return lockedPage(context, 503);
-        }
-
         if (request.method === 'POST' && !sameOrigin(request, url)) {
             return json({ error: 'Cross-origin request blocked.' }, 403);
+        }
+
+        /* ---------- public ---------- */
+
+        if (path === '/api/list') {
+            if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+            if (!env.RESOURCES_KV) return json({ error: 'Storage is not connected yet.' }, 503, PUBLIC_HEADERS);
+            return listDocs(env);
+        }
+
+        if (path.startsWith('/view/')) {
+            return viewDoc(path.slice('/view/'.length), env);
         }
 
         if (path === '/api/login') {
@@ -51,79 +83,184 @@ export async function onRequest(context) {
         }
 
         if (path === '/api/logout') {
+            if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
             return new Response(null, {
                 status: 303,
                 headers: { Location: '/resources/', 'Set-Cookie': clearCookie(), ...PRIVATE_HEADERS },
             });
         }
 
-        const authed = await isAuthenticated(request, env);
-        if (!authed) {
-            if (path.startsWith('/api/')) return json({ error: 'Locked' }, 401);
-            return lockedPage(context, 401);
+        if (path === '/api/session') {
+            return json({ owner: await isOwner(request, env) });
         }
 
-        if (path.startsWith('/api/')) {
-            if (!env.RESOURCES_KV) {
-                return json({ error: 'Storage is not connected yet. Bind a KV namespace named RESOURCES_KV in Cloudflare Pages settings.' }, 503);
+        /* ---------- owner only ---------- */
+
+        const ownerArea = path === '/admin' || path.startsWith('/admin/') || path === '/api/upload' || path === '/api/delete';
+
+        if (ownerArea) {
+            const problem = configProblem(env);
+            const owner = !problem && await isOwner(request, env);
+
+            if (!owner) {
+                if (path.startsWith('/api/')) return json({ error: problem || 'Owner login required' }, problem ? 503 : 401);
+                return lockedPage(context, problem ? 503 : 401);
             }
-            if (path === '/api/list' && request.method === 'GET') return listDocs(env);
-            if (path === '/api/upload' && request.method === 'POST') return upload(request, env);
-            if (path === '/api/delete' && request.method === 'POST') return remove(request, env);
-            return json({ error: 'Not found' }, 404);
+
+            if (path === '/api/upload') {
+                if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+                return upload(request, env);
+            }
+            if (path === '/api/delete') {
+                if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+                return remove(request, env);
+            }
+
+            const res = await context.next();
+            return withHeaders(res, PRIVATE_HEADERS);
         }
 
-        if (path.startsWith('/view/')) {
-            return viewDoc(path.slice('/view/'.length), env);
-        }
+        if (path.startsWith('/api/')) return json({ error: 'Not found' }, 404);
 
-        // Authenticated: serve the static dashboard files, never cached by shared caches.
+        // Public library page and its assets.
         const res = await context.next();
-        return withHeaders(res, PRIVATE_HEADERS);
+        return withHeaders(res, PUBLIC_HEADERS);
     } catch (err) {
-        return json({ error: 'Server error', detail: String(err && err.message || err) }, 500);
+        return json({ error: 'Server error' }, 500);
     }
 }
 
-/* ---------------- auth ---------------- */
+/* =========================================================
+   Login
+   ========================================================= */
+
+function configProblem(env) {
+    if (!env.RESOURCES_PASSWORD) return 'Owner password is not set (RESOURCES_PASSWORD).';
+    if (env.RESOURCES_PASSWORD.length < MIN_PASSWORD_LENGTH) return `Owner password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    if (!env.OWNER_TOTP_SECRET || !base32Decode(env.OWNER_TOTP_SECRET)) return 'Two-factor key is not set (OWNER_TOTP_SECRET).';
+    if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return 'SESSION_SECRET is missing or shorter than 32 characters.';
+    if (!env.RESOURCES_KV) return 'Storage is not connected (RESOURCES_KV).';
+    return null;
+}
 
 async function login(request, env) {
+    const problem = configProblem(env);
+    if (problem) return json({ error: problem }, 503);
+
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const now = Math.floor(Date.now() / 1000);
+
+    const blocked = await checkThrottle(env, ip, now);
+    if (blocked) {
+        return json({ error: `Too many failed attempts. Try again in ${formatWait(blocked)}.` }, 429, { 'Retry-After': String(blocked) });
+    }
+
     let password = '';
+    let code = '';
     try {
         const body = await request.json();
         password = typeof body.password === 'string' ? body.password : '';
+        code = typeof body.code === 'string' ? body.code.replace(/\s+/g, '') : '';
     } catch {
         return json({ error: 'Bad request' }, 400);
     }
 
-    const ok = await safeEqual(password, env.RESOURCES_PASSWORD, env);
-    if (!ok) {
-        // Slow down guessing.
-        await new Promise(r => setTimeout(r, 900));
-        return json({ error: 'Incorrect password' }, 401);
+    // Always evaluate both factors so timing doesn't reveal which one was wrong.
+    const [passwordOk, totpCounter] = await Promise.all([
+        safeEqual(password, env.RESOURCES_PASSWORD, env),
+        verifyTotp(code, env.OWNER_TOTP_SECRET, now),
+    ]);
+
+    let ok = passwordOk && totpCounter !== null;
+
+    // Each code can be used once (stops replay of an intercepted code).
+    if (ok) {
+        const last = Number(await env.RESOURCES_KV.get('auth:totp-last')) || 0;
+        if (totpCounter <= last) ok = false;
+        else await env.RESOURCES_KV.put('auth:totp-last', String(totpCounter), { expirationTtl: 3600 });
     }
 
-    const expires = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-    const token = `${expires}.${await sign(String(expires), env)}`;
+    if (!ok) {
+        await recordFailure(env, ip, now);
+        await new Promise(r => setTimeout(r, 700 + Math.random() * 600));
+        return json({ error: 'Incorrect password or code.' }, 401);
+    }
+
+    await env.RESOURCES_KV.delete(`auth:ip:${ip}`);
+
+    const expires = now + SESSION_SECONDS;
+    const nonce = base64url(crypto.getRandomValues(new Uint8Array(16)));
+    const payload = `${expires}.${nonce}`;
+    const token = `${payload}.${await sign(payload, env)}`;
     return json({ ok: true }, 200, {
         'Set-Cookie': `${COOKIE}=${token}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Strict`,
     });
 }
 
-async function isAuthenticated(request, env) {
+async function checkThrottle(env, ip, now) {
+    const [ipRec, globalRec] = await Promise.all([
+        env.RESOURCES_KV.get(`auth:ip:${ip}`, 'json'),
+        env.RESOURCES_KV.get('auth:global', 'json'),
+    ]);
+    if (ipRec && ipRec.until > now) return ipRec.until - now;
+    if (globalRec && globalRec.start + GLOBAL_WINDOW_SECONDS > now && globalRec.n >= GLOBAL_MAX_FAILURES) {
+        return globalRec.start + GLOBAL_WINDOW_SECONDS - now;
+    }
+    return 0;
+}
+
+async function recordFailure(env, ip, now) {
+    const ipKey = `auth:ip:${ip}`;
+    const [ipRec, globalRec] = await Promise.all([
+        env.RESOURCES_KV.get(ipKey, 'json'),
+        env.RESOURCES_KV.get('auth:global', 'json'),
+    ]);
+
+    const n = (ipRec ? ipRec.n : 0) + 1;
+    let until = 0;
+    if (n >= IP_FREE_ATTEMPTS) {
+        const doublings = Math.min(n - IP_FREE_ATTEMPTS, 6);
+        until = now + IP_BASE_LOCK_SECONDS * 2 ** doublings;
+    }
+    const ipTtl = Math.max(until - now, 0) + 24 * 3600;
+
+    const g = globalRec && globalRec.start + GLOBAL_WINDOW_SECONDS > now
+        ? { start: globalRec.start, n: globalRec.n + 1 }
+        : { start: now, n: 1 };
+
+    await Promise.all([
+        env.RESOURCES_KV.put(ipKey, JSON.stringify({ n, until }), { expirationTtl: ipTtl }),
+        env.RESOURCES_KV.put('auth:global', JSON.stringify(g), { expirationTtl: GLOBAL_WINDOW_SECONDS + 60 }),
+    ]);
+}
+
+function formatWait(seconds) {
+    const m = Math.ceil(seconds / 60);
+    if (m < 60) return `${m} minute${m === 1 ? '' : 's'}`;
+    const h = Math.ceil(m / 60);
+    return `${h} hour${h === 1 ? '' : 's'}`;
+}
+
+/* ---------- sessions ---------- */
+
+async function isOwner(request, env) {
+    if (configProblem(env)) return false;
     const token = readCookie(request, COOKIE);
     if (!token) return false;
-    const [expires, sig] = token.split('.');
-    if (!expires || !sig || !/^\d+$/.test(expires)) return false;
-    if (Number(expires) < Math.floor(Date.now() / 1000)) return false;
-    const expected = await sign(expires, env);
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const [expires, nonce, sig] = parts;
+    if (!/^\d+$/.test(expires) || Number(expires) < Math.floor(Date.now() / 1000)) return false;
+    const expected = await sign(`${expires}.${nonce}`, env);
     return constantTimeEqual(sig, expected);
 }
 
-// Key changes whenever the password changes, so changing it logs out every session.
+// Signing key depends on every secret: changing the password, the 2FA key or SESSION_SECRET
+// instantly signs out every device.
 async function hmacKey(env) {
-    const secret = `${env.RESOURCES_PASSWORD}|${env.SESSION_SECRET || 'resources-v1'}`;
-    return crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const material = `${env.SESSION_SECRET}|${env.RESOURCES_PASSWORD}|${env.OWNER_TOTP_SECRET}`;
+    const digest = await crypto.subtle.digest('SHA-256', encoder.encode(material));
+    return crypto.subtle.importKey('raw', digest, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 }
 
 async function sign(value, env) {
@@ -132,7 +269,6 @@ async function sign(value, env) {
 }
 
 async function safeEqual(given, actual, env) {
-    // Compare HMACs of both values so timing doesn't leak the password length or content.
     const [a, b] = await Promise.all([sign(`pw:${given}`, env), sign(`pw:${actual}`, env)]);
     return constantTimeEqual(a, b);
 }
@@ -143,6 +279,55 @@ function constantTimeEqual(a, b) {
     for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
     return diff === 0;
 }
+
+/* ---------- TOTP (RFC 6238, SHA-1, 30 s, 6 digits) ---------- */
+
+async function verifyTotp(code, secret, now) {
+    if (!/^\d{6}$/.test(code)) return null;
+    const key = base32Decode(secret);
+    if (!key) return null;
+    const counter = Math.floor(now / 30);
+    let match = null;
+    for (const c of [counter - 1, counter, counter + 1]) { // allow ±30 s clock drift
+        const expected = await totpAt(key, c);
+        if (constantTimeEqual(expected, code)) match = c;
+    }
+    return match;
+}
+
+async function totpAt(keyBytes, counter) {
+    const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+    const msg = new ArrayBuffer(8);
+    const view = new DataView(msg);
+    view.setUint32(0, Math.floor(counter / 2 ** 32));
+    view.setUint32(4, counter >>> 0);
+    const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
+    const off = h[h.length - 1] & 0x0f;
+    const bin = ((h[off] & 0x7f) << 24) | (h[off + 1] << 16) | (h[off + 2] << 8) | h[off + 3];
+    return String(bin % 1_000_000).padStart(6, '0');
+}
+
+function base32Decode(input) {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const clean = String(input || '').toUpperCase().replace(/[\s=-]/g, '');
+    if (clean.length < 16) return null; // at least 80 bits
+    let bits = 0;
+    let value = 0;
+    const out = [];
+    for (const ch of clean) {
+        const idx = alphabet.indexOf(ch);
+        if (idx === -1) return null;
+        value = (value << 5) | idx;
+        bits += 5;
+        if (bits >= 8) {
+            out.push((value >>> (bits - 8)) & 0xff);
+            bits -= 8;
+        }
+    }
+    return new Uint8Array(out);
+}
+
+/* ---------- cookies & origin ---------- */
 
 function readCookie(request, name) {
     const header = request.headers.get('Cookie') || '';
@@ -164,7 +349,9 @@ function sameOrigin(request, url) {
     return !fetchSite || fetchSite === 'same-origin' || fetchSite === 'none';
 }
 
-/* ---------------- documents ---------------- */
+/* =========================================================
+   Documents
+   ========================================================= */
 
 async function listDocs(env) {
     const docs = [];
@@ -189,7 +376,7 @@ async function listDocs(env) {
     } while (cursor);
 
     docs.sort((a, b) => String(b.uploaded).localeCompare(String(a.uploaded)));
-    return json({ docs });
+    return json({ docs }, 200, PUBLIC_HEADERS);
 }
 
 async function upload(request, env) {
@@ -251,24 +438,32 @@ async function remove(request, env) {
 }
 
 async function viewDoc(id, env) {
-    id = decodeURIComponent(id).replace(/\/+$/, '');
-    if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(id) || !env.RESOURCES_KV) {
-        return new Response('Not found', { status: 404, headers: PRIVATE_HEADERS });
+    let decoded = '';
+    try {
+        decoded = decodeURIComponent(id).replace(/\/+$/, '');
+    } catch {
+        decoded = '';
     }
-    const html = await env.RESOURCES_KV.get(DOC_PREFIX + id, 'text');
+    if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(decoded) || !env.RESOURCES_KV) {
+        return new Response('Not found', { status: 404, headers: PUBLIC_HEADERS });
+    }
+    const html = await env.RESOURCES_KV.get(DOC_PREFIX + decoded, 'text');
     if (html === null) {
-        return new Response('Document not found', { status: 404, headers: PRIVATE_HEADERS });
+        return new Response('Document not found', { status: 404, headers: PUBLIC_HEADERS });
     }
     return new Response(html, {
         headers: {
+            ...BASE_HEADERS,
             'Content-Type': 'text/html; charset=utf-8',
             'Content-Security-Policy': VIEW_CSP,
-            ...PRIVATE_HEADERS,
+            'Cache-Control': 'no-cache',
         },
     });
 }
 
-/* ---------------- helpers ---------------- */
+/* =========================================================
+   Helpers
+   ========================================================= */
 
 async function lockedPage(context, status) {
     const { request, env } = context;
@@ -281,7 +476,7 @@ async function lockedPage(context, status) {
     } catch { /* fall through to inline page */ }
 
     if (!body) {
-        body = '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Locked</title><p style="font-family:sans-serif;padding:2rem">This area is private.</p>';
+        body = '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner login</title><p style="font-family:sans-serif;padding:2rem">Owner area.</p>';
     }
     if (status === 503) {
         body = body.replace('data-state="locked"', 'data-state="unconfigured"');

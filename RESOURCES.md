@@ -1,28 +1,31 @@
-# Private Resources area (`/resources`)
+# Resources area (`/resources`)
 
-The resources page is locked by a Cloudflare Pages Function (`functions/resources/_middleware.js`).
-Uploaded HTML files are stored in Cloudflare KV, **not** in this repository, so they stay private
-even though the repo is public.
+- **Public** – `/resources/`: anyone can browse topics and open uploaded documents.
+- **Owner only** – `/resources/admin/`: upload and delete. Login needs the password **and**
+  a 6-digit code from an authenticator app (two-factor).
 
-## One-time setup (Cloudflare dashboard)
+Uploaded HTML files are stored in Cloudflare KV, not in this public repository.
+The server code is `functions/resources/_middleware.js`.
 
-1. **Workers & Pages → KV → Create namespace**, e.g. `portfolio-resources`.
-2. **Workers & Pages → (this Pages project) → Settings → Bindings → Add → KV namespace**
-   - Variable name: `RESOURCES_KV`
-   - Namespace: `portfolio-resources`
-3. **Settings → Variables and Secrets → Add** (type: *Secret*)
-   - `RESOURCES_PASSWORD` = a long password only you know
-   - optional `SESSION_SECRET` = any long random string
-4. Redeploy (Deployments → latest → Retry deployment) so the bindings take effect.
+## Security
 
-Add the binding and secrets to the **Production** environment (and Preview if you use preview URLs).
+- Password + TOTP two-factor login; each code works only once.
+- 5 failed logins from one IP lock it for 15 min, doubling each further failure (max 16 h).
+  More than 50 failures per hour across all IPs pauses owner login for the rest of that hour.
+- Session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, HMAC-SHA256 signed, 7-day expiry.
+  Changing any secret signs out every device.
+- Owner pages can't be framed (clickjacking); POSTs must come from this site (CSRF).
+- Uploaded documents run in a sandbox, so a document's scripts can't reach the owner session.
+- If any secret is missing or too weak, owner login stays disabled (fails closed).
 
-## Using it
+## Setup (Cloudflare dashboard → Workers & Pages → bibekweb → Settings)
 
-- Go to `/resources/`, enter the password (stays unlocked on that device for 14 days; **Lock** logs out).
-- Pick or type a topic, choose one or more `.html` files, upload.
-- Each file is hosted at `/resources/view/<topic>/<file-name>` and only opens while unlocked.
-- Uploading a file with the same name into the same topic replaces it.
-- Changing `RESOURCES_PASSWORD` signs out every device.
+1. **Bindings** → KV namespace `RESOURCES_KV` → `portfolio-resources`.
+2. On your own computer run `node tools/setup-2fa.mjs`, add the key to your authenticator app,
+   then add these as **Secrets** under **Variables and Secrets** (Production):
+   - `RESOURCES_PASSWORD` – at least 12 characters (the script suggests a strong one)
+   - `OWNER_TOTP_SECRET` – from the script
+   - `SESSION_SECRET` – from the script
+3. Redeploy. Sign in at `/resources/admin/`.
 
-Uploaded pages run in a sandbox (scripts work, but `localStorage`/cookies are unavailable to them).
+Lost your phone? Run the script again and replace `OWNER_TOTP_SECRET`.

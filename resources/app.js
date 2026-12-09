@@ -1,5 +1,6 @@
 (function () {
     const $ = (sel) => document.querySelector(sel);
+    const isOwnerPage = document.body.dataset.mode === 'admin';
     const library = $('#library');
     const search = $('#search');
     const countEl = $('#doc-count');
@@ -45,8 +46,8 @@
 
     async function api(path, options = {}) {
         const res = await fetch(`/resources/api/${path}`, { credentials: 'same-origin', ...options });
-        if (res.status === 401) {
-            location.reload(); // session expired -> lock screen
+        if (res.status === 401 && isOwnerPage) {
+            location.reload(); // session expired -> owner login screen
             throw new Error('Session expired');
         }
         const data = await res.json().catch(() => ({}));
@@ -72,13 +73,15 @@
             ? docs.filter((d) => d.title.toLowerCase().includes(q) || d.topic.toLowerCase().includes(q))
             : docs;
 
-        // topic suggestions for the upload form
-        const topics = [...new Map(docs.map((d) => [d.topicSlug, d.topic])).values()].sort((a, b) => a.localeCompare(b));
-        topicList.innerHTML = topics.map((t) => `<option value="${esc(t)}"></option>`).join('');
+        // topic suggestions for the upload form (owner page only)
+        if (topicList) {
+            const topics = [...new Map(docs.map((d) => [d.topicSlug, d.topic])).values()].sort((a, b) => a.localeCompare(b));
+            topicList.innerHTML = topics.map((t) => `<option value="${esc(t)}"></option>`).join('');
+        }
         countEl.textContent = docs.length ? `${docs.length}` : '';
 
         if (!docs.length) {
-            library.innerHTML = `<div class="empty-state panel-surface"><i class="fas fa-folder-open"></i><strong>No resources yet</strong><span>Upload your first HTML file to start a topic.</span></div>`;
+            library.innerHTML = `<div class="empty-state panel-surface"><i class="fas fa-folder-open"></i><strong>No resources yet</strong><span>${isOwnerPage ? 'Upload your first HTML file to start a topic.' : 'New research will appear here soon.'}</span></div>`;
             return;
         }
         if (!filtered.length) {
@@ -112,7 +115,7 @@
                                 </a>
                                 <div class="doc-actions">
                                     <button type="button" class="icon-btn" data-copy="${esc(d.url)}" aria-label="Copy link to ${esc(d.title)}" title="Copy link"><i class="fas fa-link"></i></button>
-                                    <button type="button" class="icon-btn danger" data-delete="${esc(d.id)}" data-title="${esc(d.title)}" aria-label="Delete ${esc(d.title)}" title="Delete"><i class="fas fa-trash"></i></button>
+                                    ${isOwnerPage ? `<button type="button" class="icon-btn danger" data-delete="${esc(d.id)}" data-title="${esc(d.title)}" aria-label="Delete ${esc(d.title)}" title="Delete"><i class="fas fa-trash"></i></button>` : ''}
                                 </div>
                             </li>`).join('')}
                     </ul>
@@ -126,7 +129,7 @@
             const link = new URL(copyBtn.dataset.copy, location.origin).href;
             try {
                 await navigator.clipboard.writeText(link);
-                showToast('Link copied — it only opens while you are unlocked.');
+                showToast('Link copied.');
             } catch {
                 prompt('Copy this link:', link);
             }
@@ -155,68 +158,88 @@
 
     search.addEventListener('input', render);
 
-    /* ---------- upload ---------- */
+    /* ---------- public page: show "Manage" when the owner is signed in ---------- */
 
-    function setFiles(list) {
-        selected = [...list].filter((f) => /\.html?$/i.test(f.name));
-        const skipped = list.length - selected.length;
-        queue.innerHTML = selected
-            .map((f) => `<li><i class="fas fa-file-code"></i><span>${esc(f.name)}</span><small>${esc(formatSize(f.size))}</small></li>`)
-            .join('');
-        statusEl.textContent = skipped ? `${skipped} non-HTML file(s) ignored.` : '';
-        statusEl.className = 'form-status';
-        dropZone.classList.toggle('has-files', selected.length > 0);
+    const ownerLink = $('#owner-link');
+    if (ownerLink) {
+        fetch('/resources/api/session', { credentials: 'same-origin' })
+            .then((r) => r.json())
+            .then((d) => {
+                if (d.owner) {
+                    ownerLink.innerHTML = '<i class="fas fa-pen-to-square"></i><span>Manage</span>';
+                    ownerLink.classList.add('is-owner');
+                }
+            })
+            .catch(() => {});
     }
 
-    fileInput.addEventListener('change', () => setFiles(fileInput.files));
+    if (isOwnerPage && form) {
+        initUpload();
+    }
 
-    ['dragenter', 'dragover'].forEach((ev) => dropZone.addEventListener(ev, (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragging');
-    }));
-    ['dragleave', 'drop'].forEach((ev) => dropZone.addEventListener(ev, (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('dragging');
-    }));
-    dropZone.addEventListener('drop', (e) => setFiles(e.dataTransfer.files));
+    function initUpload() {
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!topicInput.value.trim()) {
-            topicInput.focus();
-            return;
-        }
-        if (!selected.length) {
-            statusEl.textContent = 'Choose at least one .html file.';
-            statusEl.className = 'form-status error';
-            return;
+        function setFiles(list) {
+            selected = [...list].filter((f) => /\.html?$/i.test(f.name));
+            const skipped = list.length - selected.length;
+            queue.innerHTML = selected
+                .map((f) => `<li><i class="fas fa-file-code"></i><span>${esc(f.name)}</span><small>${esc(formatSize(f.size))}</small></li>`)
+                .join('');
+            statusEl.textContent = skipped ? `${skipped} non-HTML file(s) ignored.` : '';
+            statusEl.className = 'form-status';
+            dropZone.classList.toggle('has-files', selected.length > 0);
         }
 
-        const body = new FormData();
-        body.append('topic', topicInput.value.trim());
-        selected.forEach((f) => body.append('file', f, f.name));
+        fileInput.addEventListener('change', () => setFiles(fileInput.files));
 
-        uploadBtn.disabled = true;
-        uploadBtn.querySelector('span').textContent = 'Uploading…';
-        statusEl.textContent = '';
+        ['dragenter', 'dragover'].forEach((ev) => dropZone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragging');
+        }));
+        ['dragleave', 'drop'].forEach((ev) => dropZone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragging');
+        }));
+        dropZone.addEventListener('drop', (e) => setFiles(e.dataTransfer.files));
 
-        try {
-            const data = await api('upload', { method: 'POST', body });
-            const ok = (data.saved || []).length;
-            const bad = (data.rejected || []).map((r) => `${r.name}: ${r.reason}`);
-            fileInput.value = '';
-            setFiles([]);
-            statusEl.textContent = `Uploaded ${ok} file${ok === 1 ? '' : 's'}.` + (bad.length ? ` Skipped — ${bad.join('; ')}` : '');
-            statusEl.className = 'form-status ' + (bad.length ? 'warn' : 'success');
-            await load();
-        } catch (err) {
-            statusEl.textContent = err.message;
-            statusEl.className = 'form-status error';
-        } finally {
-            uploadBtn.disabled = false;
-            uploadBtn.querySelector('span').textContent = 'Upload';
-        }
-    });
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!topicInput.value.trim()) {
+                topicInput.focus();
+                return;
+            }
+            if (!selected.length) {
+                statusEl.textContent = 'Choose at least one .html file.';
+                statusEl.className = 'form-status error';
+                return;
+            }
+
+            const body = new FormData();
+            body.append('topic', topicInput.value.trim());
+            selected.forEach((f) => body.append('file', f, f.name));
+
+            uploadBtn.disabled = true;
+            uploadBtn.querySelector('span').textContent = 'Uploading…';
+            statusEl.textContent = '';
+
+            try {
+                const data = await api('upload', { method: 'POST', body });
+                const ok = (data.saved || []).length;
+                const bad = (data.rejected || []).map((r) => `${r.name}: ${r.reason}`);
+                fileInput.value = '';
+                setFiles([]);
+                statusEl.textContent = `Uploaded ${ok} file${ok === 1 ? '' : 's'}.` + (bad.length ? ` Skipped — ${bad.join('; ')}` : '');
+                statusEl.className = 'form-status ' + (bad.length ? 'warn' : 'success');
+                await load();
+            } catch (err) {
+                statusEl.textContent = err.message;
+                statusEl.className = 'form-status error';
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.querySelector('span').textContent = 'Upload';
+            }
+        });
+    }
 
     load();
 })();

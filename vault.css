@@ -642,3 +642,35 @@
     padding-left: 46px;
     padding-right: 52px;
 }
+
+.vault-body .code-input {
+    font-family: var(--font-mono);
+    letter-spacing: 0.3em;
+}
+
+.owner-link {
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-muted);
+}
+
+.owner-link.is-owner {
+    width: auto;
+    padding: 0 16px;
+    border-color: rgba(var(--primary-rgb), 0.4);
+    color: var(--primary);
+}
+
+@media (max-width: 560px) {
+    .owner-link.is-owner span {
+        display: inline;
+    }
+}
+
+.vault-body .code-input::placeholder {
+    letter-spacing: normal;
+    font-family: var(--font-body);
+}
