@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=20261212">
+    <link rel="stylesheet" href="/style.css?v=20261213">
     <style>
         body { min-height: 100vh; background: var(--bg); }
 
@@ -111,6 +111,13 @@
         .guide table { width: 100%; margin-top: 12px; border-collapse: collapse; }
         .guide td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
         .guide td:first-child { font-family: var(--font-mono); font-size: .8rem; color: var(--primary); white-space: pre-wrap; width: 46%; }
+        .cover-box { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 12px; }
+        .cover-box.over { border-color: rgba(var(--primary-rgb), .6); background: rgba(var(--primary-rgb), .04); }
+        .cover-thumb { width: 220px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; display: grid; place-items: center; gap: 4px; align-content: center; background: var(--panel-strong); border: 1px solid var(--line); color: var(--text-muted); font-size: .75rem; text-align: center; }
+        .cover-thumb i { font-size: 1.4rem; }
+        .cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cover-actions { display: grid; gap: 8px; justify-items: start; }
+        .cover-status { color: var(--text-muted); font-size: .78rem; }
         .restore { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed rgba(255, 200, 87, .4); border-radius: 10px; color: var(--warning); font-size: .88rem; }
 
         /* ---------- resources tab ---------- */
@@ -248,6 +255,19 @@
                             <label class="st-label" for="f-summary">Summary <small style="text-transform:none;letter-spacing:0">(optional: shown under the title and on the blog list; otherwise the first paragraph is used)</small></label>
                             <textarea class="st-textarea" id="f-summary" rows="2" maxlength="300"></textarea>
                         </div>
+                        <div class="wide">
+                            <span class="st-label">Cover image <small style="text-transform:none;letter-spacing:0">(shown on the blog list card and at the top of the post; resized automatically)</small></span>
+                            <div class="cover-box" id="cover-box">
+                                <div class="cover-thumb" id="cover-thumb"><i class="fas fa-image"></i><span>No cover — a pattern is used</span></div>
+                                <div class="cover-actions">
+                                    <button class="st-btn" type="button" id="cover-upload"><i class="fas fa-upload"></i> Upload cover</button>
+                                    <button class="st-btn danger" type="button" id="cover-remove" hidden><i class="fas fa-xmark"></i> Remove</button>
+                                    <small id="cover-status" class="cover-status">JPEG, PNG or WebP · best at 1600 × 900 or wider</small>
+                                </div>
+                                <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" hidden>
+                                <input type="hidden" id="f-cover">
+                            </div>
+                        </div>
                     </div>
 
                     <div class="ed-toolbar" role="toolbar" aria-label="Formatting">
@@ -263,7 +283,9 @@
                         <button type="button" data-md="quote" title="Pull quote"><i class="fas fa-quote-left"></i></button>
                         <button type="button" data-md="key" title="Key takeaways box"><i class="fas fa-bolt"></i><span class="tb-text">Takeaways</span></button>
                         <button type="button" data-md="table" title="Table"><i class="fas fa-table"></i></button>
-                        <button type="button" data-md="image" title="Image from a link"><i class="fas fa-image"></i></button>
+                        <button type="button" data-md="upload-image" title="Upload an image into the post"><i class="fas fa-image"></i><span class="tb-text">Image</span></button>
+                        <button type="button" data-md="image" title="Image from a link"><i class="fas fa-link"></i><i class="fas fa-image" style="margin-left:-4px"></i></button>
+                        <input type="file" id="inline-image-file" accept="image/jpeg,image/png,image/webp" hidden>
                         <button type="button" data-md="code" title="Code"><i class="fas fa-code"></i></button>
                         <button type="button" data-md="refs" title="References section"><i class="fas fa-book"></i><span class="tb-text">References</span></button>
                         <span class="sep"></span>
@@ -442,7 +464,7 @@ Your paragraphs…"></textarea>
 
         var f = {
             title: $('f-title'), slug: $('f-slug'), date: $('f-date'),
-            tags: $('f-tags'), summary: $('f-summary'), body: $('f-body')
+            tags: $('f-tags'), summary: $('f-summary'), body: $('f-body'), cover: $('f-cover')
         };
         var state = { originalSlug: '', status: 'new', dirty: false, slugTouched: false, titleTouched: false, posts: [] };
         var BACKUP_KEY = 'studio-backup-v1';
@@ -459,18 +481,26 @@ Your paragraphs…"></textarea>
             var i = 0;
             while (i < lines.length && !lines[i].trim()) i++;
             var out = { title: '', date: '', tags: '' };
-            var h1 = lines[i] && lines[i].match(/^#\s+(.+?)\s*#*\s*$/);
+            var first = (lines[i] || '').replace(/[​﻿ ]/g, ' ').trim().replace(/^[*_\s]+(?=#)/, '').replace(/[*_\s]+$/, '');
+            var h1 = first.match(/^#\s+(.+?)\s*#*\s*$/);
             if (!h1) return out;
             out.title = h1[1].replace(/[*_`~]/g, '').trim();
             var j = i + 1;
             while (j < lines.length && !lines[j].trim()) j++;
-            var meta = lines[j] && lines[j].trim().match(/^[*_](.+)[*_]$/);
+            var meta = lines[j] && lines[j].trim().match(/^[*_]{1,3}(.+?)[*_]{1,3}$/);
             if (meta && meta[1].indexOf('|') > -1) {
-                var parts = meta[1].split('|');
-                var d = new Date(parts[0].trim() + ' UTC');
-                if (/^\d{4}-\d{2}-\d{2}$/.test(parts[0].trim())) out.date = parts[0].trim();
-                else if (!isNaN(d.getTime())) out.date = d.toISOString().slice(0, 10);
-                out.tags = parts.slice(1).join(', ').split(/,|\s+and\s+/i).map(function (t) { return t.trim(); }).filter(Boolean).join(', ');
+                var tags = [];
+                meta[1].split('|').forEach(function (part) {
+                    part = part.trim();
+                    if (!part || /^by\s+/i.test(part)) return;
+                    if (!out.date) {
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(part)) { out.date = part; return; }
+                        var d = new Date(part + ' UTC');
+                        if (!isNaN(d.getTime()) && d.getUTCFullYear() > 1990) { out.date = d.toISOString().slice(0, 10); return; }
+                    }
+                    part.split(/,|\s+and\s+/i).forEach(function (t) { if (t.trim()) tags.push(t.trim()); });
+                });
+                out.tags = tags.join(', ');
             }
             return out;
         }
@@ -515,7 +545,8 @@ Your paragraphs…"></textarea>
         function collect() {
             return {
                 title: f.title.value.trim(), slug: f.slug.value.trim(), date: f.date.value,
-                tags: f.tags.value, summary: f.summary.value.trim(), body: f.body.value
+                tags: f.tags.value, summary: f.summary.value.trim(), body: f.body.value,
+                cover: f.cover.value
             };
         }
 
@@ -526,6 +557,7 @@ Your paragraphs…"></textarea>
             f.tags.value = Array.isArray(p.tags) ? p.tags.join(', ') : (p.tags || '');
             f.summary.value = p.summary || '';
             f.body.value = p.body || '';
+            setCover(p.cover || '');
             updateStats();
         }
 
@@ -700,6 +732,7 @@ Your paragraphs…"></textarea>
                     if (!src || src === 'https://') return;
                     return insert('![', '](' + src.trim() + ' "Caption")\n\n', 'Image description', true);
                 }
+                case 'upload-image': return $('inline-image-file').click();
                 case 'code': return insert('```\n', '\n```\n\n', 'code here', true);
                 case 'refs': return insert('---\n\n## References and further reading\n\n1. [', '](https://example.com), date.\n\n', 'Source title', true);
             }
@@ -707,6 +740,87 @@ Your paragraphs…"></textarea>
 
         [].forEach.call(document.querySelectorAll('[data-md]'), function (b) {
             b.addEventListener('click', function () { format(b.getAttribute('data-md')); });
+        });
+
+        /* ---------- images: resize in the browser, then upload ---------- */
+        function loadBitmap(file) {
+            if (window.createImageBitmap) return createImageBitmap(file);
+            return new Promise(function (resolve, reject) {
+                var img = new Image();
+                var url = URL.createObjectURL(file);
+                img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That file is not a readable image.')); };
+                img.src = url;
+            });
+        }
+        function toBlob(canvas, type, q) {
+            return new Promise(function (resolve) { canvas.toBlob(resolve, type, q); });
+        }
+        function compressImage(file, maxWidth) {
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.reject(new Error('Use a JPEG, PNG or WebP image.'));
+            if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error('That image is larger than 25 MB.'));
+            return loadBitmap(file).then(function (bmp) {
+                var w = bmp.width, h = bmp.height;
+                var scale = Math.min(1, maxWidth / w);
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(w * scale);
+                canvas.height = Math.round(h * scale);
+                canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+                return toBlob(canvas, 'image/webp', 0.85).then(function (blob) {
+                    if (blob && blob.type === 'image/webp') return blob;
+                    return toBlob(canvas, 'image/jpeg', 0.86);
+                });
+            });
+        }
+        function uploadImage(file, maxWidth) {
+            return compressImage(file, maxWidth).then(function (blob) {
+                var fd = new FormData();
+                fd.append('image', blob, 'image.' + (blob.type === 'image/webp' ? 'webp' : 'jpg'));
+                return api('blog/image', { method: 'POST', body: fd });
+            }).then(function (res) { return res.url; });
+        }
+
+        function setCover(url) {
+            f.cover.value = url || '';
+            $('cover-thumb').innerHTML = url
+                ? '<img src="' + esc(url) + '" alt="Cover preview">'
+                : '<i class="fas fa-image"></i><span>No cover — a pattern is used</span>';
+            $('cover-remove').hidden = !url;
+            $('cover-upload').innerHTML = url ? '<i class="fas fa-arrows-rotate"></i> Replace cover' : '<i class="fas fa-upload"></i> Upload cover';
+        }
+        function handleCoverFile(file) {
+            if (!file) return;
+            var status = $('cover-status');
+            status.textContent = 'Resizing and uploading…';
+            $('cover-upload').disabled = true;
+            uploadImage(file, 1920).then(function (url) {
+                setCover(url);
+                markDirty();
+                schedulePreview();
+                status.textContent = 'Cover uploaded. Save or publish to apply it.';
+            }).catch(function (err) {
+                status.textContent = err.message;
+                toast(err.message, 'err');
+            }).then(function () { $('cover-upload').disabled = false; });
+        }
+        $('cover-upload').addEventListener('click', function () { $('cover-file').click(); });
+        $('cover-file').addEventListener('change', function () { var file = this.files && this.files[0]; this.value = ''; handleCoverFile(file); });
+        $('cover-remove').addEventListener('click', function () { setCover(''); markDirty(); schedulePreview(); });
+        var coverBox = $('cover-box');
+        ['dragenter', 'dragover'].forEach(function (ev) { coverBox.addEventListener(ev, function (e) { e.preventDefault(); coverBox.classList.add('over'); }); });
+        ['dragleave', 'drop'].forEach(function (ev) { coverBox.addEventListener(ev, function (e) { e.preventDefault(); coverBox.classList.remove('over'); }); });
+        coverBox.addEventListener('drop', function (e) { handleCoverFile(e.dataTransfer.files && e.dataTransfer.files[0]); });
+
+        $('inline-image-file').addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            this.value = '';
+            if (!file) return;
+            toast('Resizing and uploading image…');
+            uploadImage(file, 1600).then(function (url) {
+                var alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Image';
+                insert('![', '](' + url + ' "Caption")\n\n', alt, true);
+                toast('Image added. Edit the description and caption in the text.', 'ok');
+            }).catch(function (err) { toast(err.message, 'err'); });
         });
 
         /* ---------- import file ---------- */

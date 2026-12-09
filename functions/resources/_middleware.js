@@ -19,7 +19,7 @@
  */
 
 import {
-    renderPostPage, extractHeader, splitTags, renderBody, readMinutes, autoSummary,
+    renderPostPage, extractHeader, splitTags, renderBody, readMinutes, autoSummary, safeCover,
     slugify as slugifyPost,
 } from '../../lib/blog-render.js';
 
@@ -31,6 +31,7 @@ const DOC_PREFIX = 'doc:';
 const POST_PREFIX = 'post:';
 const JSON_ONLY = new Set(['/api/login', '/api/delete', '/api/blog/save', '/api/blog/delete', '/api/blog/preview', '/api/security/logout-all']);
 const MAX_POST_CHARS = 300000;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_DOC_BYTES = 25 * 1024 * 1024; // Cloudflare KV value limit
 
 // Brute-force protection
@@ -66,7 +67,7 @@ function ownerPageCsp(nonce) {
         `script-src 'nonce-${nonce}'`,
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
         "font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com",
-        "img-src 'self' https: data:",
+        "img-src 'self' https: data: blob:",
         "connect-src 'self'",
         "frame-src 'self'",
         "form-action 'self'",
@@ -264,6 +265,8 @@ async function blogApi(context, action, url) {
 
     if (method !== 'POST') return json({ error: 'Not found' }, 404);
 
+    if (action === 'image') return uploadImage(request, env);
+
     let data;
     try {
         data = await request.json();
@@ -337,10 +340,11 @@ function buildPost(data) {
 
     const status = data.status === 'published' ? 'published' : 'draft';
     const summary = clean(data.summary, 300);
+    const cover = safeCover(data.cover);
 
     return {
         post: {
-            slug, title, summary, tags: tags.slice(0, 6), date, status, body,
+            slug, title, summary, tags: tags.slice(0, 6), date, status, body, cover,
             updated: new Date().toISOString(),
         },
     };
@@ -356,12 +360,43 @@ function postMetadata(post) {
         status: post.status,
         readMins: readMinutes(words),
         updated: post.updated,
+        cover: post.cover || '',
     };
     // KV metadata must stay under 1024 bytes
     while (new TextEncoder().encode(JSON.stringify(meta)).length > 1000 && meta.summary.length > 20) {
         meta.summary = meta.summary.slice(0, meta.summary.length - 40).replace(/\s+\S*$/, '') + '…';
     }
     return meta;
+}
+
+// Images for blog posts. The browser already resizes them; here we only accept real JPEG, PNG or
+// WebP files (checked by their first bytes, not the file name) and store them under a random name.
+async function uploadImage(request, env) {
+    let form;
+    try {
+        form = await request.formData();
+    } catch {
+        return json({ error: 'Expected an image upload.' }, 400);
+    }
+    const file = form.get('image');
+    if (!file || typeof file !== 'object' || !('arrayBuffer' in file)) return json({ error: 'Choose an image.' }, 400);
+    if (file.size > MAX_IMAGE_BYTES) return json({ error: 'Image is larger than 10 MB.' }, 400);
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const head = (n) => Array.from(bytes.slice(0, n));
+    let ext = '';
+    let type = '';
+    if (head(3).join() === '255,216,255') { ext = 'jpg'; type = 'image/jpeg'; }
+    else if (head(8).join() === '137,80,78,71,13,10,26,10') { ext = 'png'; type = 'image/png'; }
+    else if (String.fromCharCode(...head(4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') { ext = 'webp'; type = 'image/webp'; }
+    if (!ext) return json({ error: 'Only JPEG, PNG or WebP images are allowed.' }, 400);
+
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    const name = `${id}.${ext}`;
+    await env.RESOURCES_KV.put(`img:${name}`, bytes, {
+        metadata: { type, size: bytes.length, uploaded: new Date().toISOString() },
+    });
+    return json({ ok: true, url: `/blog/media/${name}` });
 }
 
 async function isStaticPost(context, slug) {

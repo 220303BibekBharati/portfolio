@@ -30,6 +30,9 @@ export async function onRequest(context) {
             return blogIndex(context);
         }
 
+        const media = path.match(/^\/blog\/media\/([a-z0-9]{16,64}\.(webp|jpg|png))$/);
+        if (media) return serveImage(env, media[1]);
+
         const m = path.match(/^\/blog\/([a-z0-9-]{1,80})\/?$/);
         if (m && env.RESOURCES_KV) {
             const raw = await env.RESOURCES_KV.get(POST_PREFIX + m[1]);
@@ -47,6 +50,26 @@ export async function onRequest(context) {
         // fall through to the static site
     }
     return context.next();
+}
+
+const IMAGE_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+
+async function serveImage(env, name) {
+    const notFound = () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
+    if (!env.RESOURCES_KV) return notFound();
+    const { value, metadata } = await env.RESOURCES_KV.getWithMetadata(`img:${name}`, 'arrayBuffer');
+    if (!value) return notFound();
+    const ext = name.split('.').pop();
+    return new Response(value, {
+        status: 200,
+        headers: {
+            'Content-Type': IMAGE_TYPES[ext] || (metadata && metadata.type) || 'application/octet-stream',
+            'Cache-Control': 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options': 'nosniff',
+            'Content-Security-Policy': "default-src 'none'; sandbox",
+            'Cross-Origin-Resource-Policy': 'same-site',
+        },
+    });
 }
 
 async function blogIndex(context) {
