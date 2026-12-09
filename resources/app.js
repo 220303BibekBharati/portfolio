@@ -47,7 +47,7 @@
     async function api(path, options = {}) {
         const res = await fetch(`/resources/api/${path}`, { credentials: 'same-origin', ...options });
         if (res.status === 401 && isOwnerPage) {
-            location.reload(); // session expired -> owner login screen
+            location.reload(); // session expired -> page reloads as a visitor
             throw new Error('Session expired');
         }
         const data = await res.json().catch(() => ({}));
@@ -157,21 +157,6 @@
     });
 
     search.addEventListener('input', render);
-
-    /* ---------- public page: show "Manage" when the owner is signed in ---------- */
-
-    const ownerLink = $('#owner-link');
-    if (ownerLink) {
-        fetch('/resources/api/session', { credentials: 'same-origin' })
-            .then((r) => r.json())
-            .then((d) => {
-                if (d.owner) {
-                    ownerLink.innerHTML = '<i class="fas fa-pen-to-square"></i><span>Manage</span>';
-                    ownerLink.classList.add('is-owner');
-                }
-            })
-            .catch(() => {});
-    }
 
     if (isOwnerPage && form) {
         initUpload();

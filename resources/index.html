@@ -22,7 +22,14 @@
                 </a>
                 <div class="vault-nav-actions">
                     <a href="/" class="vault-link"><i class="fas fa-arrow-left"></i><span>Portfolio</span></a>
-                    <a href="/resources/admin/" class="vault-link owner-link" id="owner-link" title="Owner login" aria-label="Owner login"><i class="fas fa-lock"></i></a>
+                    <!--VISITOR-->
+                    <a href="/resources/admin/" class="vault-link owner-link" title="Owner login" aria-label="Owner login"><i class="fas fa-lock"></i></a>
+                    <!--/VISITOR-->
+                    <!--OWNER-->
+                    <form method="post" action="/resources/api/logout">
+                        <button type="submit" class="nav-button vault-logout"><i class="fas fa-lock"></i><span>Lock</span></button>
+                    </form>
+                    <!--/OWNER-->
                 </div>
             </nav>
         </div>
@@ -36,7 +43,37 @@
                 <p>Notes, write-ups and research on cybersecurity, SOC operations, cloud and IoT security, organised by topic.</p>
             </div>
 
-            <section class="library library-public" aria-labelledby="library-title">
+            <!--OWNER-->
+            <p class="owner-banner"><i class="fas fa-user-shield"></i> You're signed in as the owner. Visitors see this page without the upload panel and delete buttons.</p>
+            <!--/OWNER-->
+
+            <div class="vault-layout">
+                <!--OWNER-->
+                <section class="upload-panel panel-surface" aria-labelledby="upload-title">
+                    <h2 id="upload-title"><i class="fas fa-cloud-arrow-up"></i> Upload</h2>
+                    <form id="upload-form">
+                        <label for="topic" class="field-label">Topic</label>
+                        <input id="topic" name="topic" list="topic-list" placeholder="e.g. Cloud Security" maxlength="80" required autocomplete="off">
+                        <datalist id="topic-list"></datalist>
+
+                        <label class="field-label" for="file-input">HTML files</label>
+                        <label class="drop-zone" id="drop-zone">
+                            <input id="file-input" name="file" type="file" accept=".html,.htm,text/html" multiple>
+                            <i class="fas fa-file-code"></i>
+                            <strong>Tap to choose or drop files here</strong>
+                            <small>.html / .htm · up to 25 MB each · re-uploading the same file name replaces it</small>
+                        </label>
+                        <ul class="file-queue" id="file-queue"></ul>
+
+                        <button type="submit" class="btn btn-primary upload-btn" id="upload-btn">
+                            <i class="fas fa-upload"></i> <span>Upload</span>
+                        </button>
+                        <p class="form-status" id="upload-status" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                <!--/OWNER-->
+
+            <section class="library" aria-labelledby="library-title">
                 <div class="library-toolbar">
                     <h2 id="library-title">Library <span class="count" id="doc-count"></span></h2>
                     <div class="search-wrap">
@@ -48,6 +85,7 @@
                     <div class="empty-state panel-surface"><i class="fas fa-spinner fa-spin"></i> Loading…</div>
                 </div>
             </section>
+            </div>
         </div>
     </main>
 

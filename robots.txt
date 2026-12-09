@@ -1,3 +1,3 @@
 User-agent: *
-Disallow: /resources/admin/
+Disallow: /resources/admin
 Disallow: /locked

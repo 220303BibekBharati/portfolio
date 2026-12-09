@@ -1,20 +1,13 @@
 /**
  * Resources area — Cloudflare Pages Function for /resources and /resources/*.
  *
- * PUBLIC (anyone):     /resources/                 library page
- *                      GET  /resources/api/list    list of documents
- *                      GET  /resources/view/<t>/<d> an uploaded document
+ * Everyone:   /resources/ shows the library; GET /api/list and /view/<topic>/<doc> are public.
+ * Owner:      after password login, the same /resources/ page also shows the upload panel and
+ *             delete buttons. For visitors the server strips those parts out of the HTML, and
+ *             POST /api/upload + /api/delete always require the owner session.
  *
- * OWNER ONLY:          /resources/admin/           upload + delete dashboard
- *                      POST /resources/api/upload
- *                      POST /resources/api/delete
- *
- * Owner login needs BOTH the password and a 6-digit code from an authenticator app (TOTP).
- * Failed logins are rate-limited per IP and globally. Nothing secret lives in this file:
- *
- *   RESOURCES_PASSWORD   (secret)  owner password, at least 12 characters
- *   OWNER_TOTP_SECRET    (secret)  base32 authenticator key  (node tools/setup-2fa.mjs)
- *   SESSION_SECRET       (secret)  random string used to sign the login cookie
+ *   RESOURCES_PASSWORD   (secret)  owner password
+ *   SESSION_SECRET       (secret, optional) extra random string to sign the login cookie
  *   RESOURCES_KV         (binding) KV namespace for documents + login throttling
  */
 
@@ -22,7 +15,6 @@ const COOKIE = '__Host-res_owner';
 const SESSION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 const DOC_PREFIX = 'doc:';
 const MAX_DOC_BYTES = 25 * 1024 * 1024; // Cloudflare KV value limit
-const MIN_PASSWORD_LENGTH = 12;
 
 // Brute-force protection
 const IP_FREE_ATTEMPTS = 5;            // failures allowed before an IP is locked
@@ -53,6 +45,9 @@ const PUBLIC_HEADERS = {
 
 // Uploaded pages run sandboxed: scripts work, but they get an opaque origin, so they can never
 // read the owner's session or call the upload/delete API, even if a document contains bad code.
+const OWNER_BLOCK = /<!--OWNER-->[\s\S]*?<!--\/OWNER-->/g;
+const VISITOR_BLOCK = /<!--VISITOR-->[\s\S]*?<!--\/VISITOR-->/g;
+
 const VIEW_CSP = "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads; frame-ancestors 'self'";
 
 export async function onRequest(context) {
@@ -96,33 +91,45 @@ export async function onRequest(context) {
 
         /* ---------- owner only ---------- */
 
-        const ownerArea = path === '/admin' || path.startsWith('/admin/') || path === '/api/upload' || path === '/api/delete';
-
-        if (ownerArea) {
+        if (path === '/api/upload' || path === '/api/delete') {
             const problem = configProblem(env);
-            const owner = !problem && await isOwner(request, env);
+            if (problem) return json({ error: problem }, 503);
+            if (!(await isOwner(request, env))) return json({ error: 'Owner login required' }, 401);
+            if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+            return path === '/api/upload' ? upload(request, env) : remove(request, env);
+        }
 
-            if (!owner) {
-                if (path.startsWith('/api/')) return json({ error: problem || 'Owner login required' }, problem ? 503 : 401);
-                return lockedPage(context, problem ? 503 : 401);
+        // Owner login entry point: shows the password screen, or goes back to the library.
+        if (path === '/admin' || path.startsWith('/admin/')) {
+            const problem = configProblem(env);
+            if (!problem && await isOwner(request, env)) {
+                return new Response(null, { status: 303, headers: { Location: '/resources/', ...PRIVATE_HEADERS } });
             }
-
-            if (path === '/api/upload') {
-                if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
-                return upload(request, env);
-            }
-            if (path === '/api/delete') {
-                if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
-                return remove(request, env);
-            }
-
-            const res = await context.next();
-            return withHeaders(res, PRIVATE_HEADERS);
+            return lockedPage(context, problem ? 503 : 401);
         }
 
         if (path.startsWith('/api/')) return json({ error: 'Not found' }, 404);
 
-        // Public library page and its assets.
+        // The library page: same URL for everyone, owner controls only sent to the owner.
+        if (path === '/' || path === '/index.html') {
+            const res = await context.next();
+            if (!res.ok || !(res.headers.get('Content-Type') || '').includes('text/html')) {
+                return withHeaders(res, PUBLIC_HEADERS);
+            }
+            const owner = !configProblem(env) && await isOwner(request, env);
+            let html = await res.text();
+            if (owner) {
+                html = html.replace(VISITOR_BLOCK, '').replace('data-mode="public"', 'data-mode="admin"');
+            } else {
+                html = html.replace(OWNER_BLOCK, '');
+            }
+            return new Response(html, {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8', ...PUBLIC_HEADERS, 'Cache-Control': 'private, no-store' },
+            });
+        }
+
+        // Other static files (app.js etc.)
         const res = await context.next();
         return withHeaders(res, PUBLIC_HEADERS);
     } catch (err) {
@@ -136,9 +143,6 @@ export async function onRequest(context) {
 
 function configProblem(env) {
     if (!env.RESOURCES_PASSWORD) return 'Owner password is not set (RESOURCES_PASSWORD).';
-    if (env.RESOURCES_PASSWORD.length < MIN_PASSWORD_LENGTH) return `Owner password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
-    if (!env.OWNER_TOTP_SECRET || !base32Decode(env.OWNER_TOTP_SECRET)) return 'Two-factor key is not set (OWNER_TOTP_SECRET).';
-    if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return 'SESSION_SECRET is missing or shorter than 32 characters.';
     if (!env.RESOURCES_KV) return 'Storage is not connected (RESOURCES_KV).';
     return null;
 }
@@ -156,34 +160,19 @@ async function login(request, env) {
     }
 
     let password = '';
-    let code = '';
     try {
         const body = await request.json();
         password = typeof body.password === 'string' ? body.password : '';
-        code = typeof body.code === 'string' ? body.code.replace(/\s+/g, '') : '';
     } catch {
         return json({ error: 'Bad request' }, 400);
     }
 
-    // Always evaluate both factors so timing doesn't reveal which one was wrong.
-    const [passwordOk, totpCounter] = await Promise.all([
-        safeEqual(password, env.RESOURCES_PASSWORD, env),
-        verifyTotp(code, env.OWNER_TOTP_SECRET, now),
-    ]);
-
-    let ok = passwordOk && totpCounter !== null;
-
-    // Each code can be used once (stops replay of an intercepted code).
-    if (ok) {
-        const last = Number(await env.RESOURCES_KV.get('auth:totp-last')) || 0;
-        if (totpCounter <= last) ok = false;
-        else await env.RESOURCES_KV.put('auth:totp-last', String(totpCounter), { expirationTtl: 3600 });
-    }
+    const ok = await safeEqual(password, env.RESOURCES_PASSWORD, env);
 
     if (!ok) {
         await recordFailure(env, ip, now);
         await new Promise(r => setTimeout(r, 700 + Math.random() * 600));
-        return json({ error: 'Incorrect password or code.' }, 401);
+        return json({ error: 'Incorrect password.' }, 401);
     }
 
     await env.RESOURCES_KV.delete(`auth:ip:${ip}`);
@@ -255,10 +244,10 @@ async function isOwner(request, env) {
     return constantTimeEqual(sig, expected);
 }
 
-// Signing key depends on every secret: changing the password, the 2FA key or SESSION_SECRET
+// Signing key depends on the password (and SESSION_SECRET if set): changing either
 // instantly signs out every device.
 async function hmacKey(env) {
-    const material = `${env.SESSION_SECRET}|${env.RESOURCES_PASSWORD}|${env.OWNER_TOTP_SECRET}`;
+    const material = `${env.SESSION_SECRET || 'resources-session-v2'}|${env.RESOURCES_PASSWORD}`;
     const digest = await crypto.subtle.digest('SHA-256', encoder.encode(material));
     return crypto.subtle.importKey('raw', digest, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 }
@@ -278,53 +267,6 @@ function constantTimeEqual(a, b) {
     let diff = 0;
     for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
     return diff === 0;
-}
-
-/* ---------- TOTP (RFC 6238, SHA-1, 30 s, 6 digits) ---------- */
-
-async function verifyTotp(code, secret, now) {
-    if (!/^\d{6}$/.test(code)) return null;
-    const key = base32Decode(secret);
-    if (!key) return null;
-    const counter = Math.floor(now / 30);
-    let match = null;
-    for (const c of [counter - 1, counter, counter + 1]) { // allow ±30 s clock drift
-        const expected = await totpAt(key, c);
-        if (constantTimeEqual(expected, code)) match = c;
-    }
-    return match;
-}
-
-async function totpAt(keyBytes, counter) {
-    const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
-    const msg = new ArrayBuffer(8);
-    const view = new DataView(msg);
-    view.setUint32(0, Math.floor(counter / 2 ** 32));
-    view.setUint32(4, counter >>> 0);
-    const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
-    const off = h[h.length - 1] & 0x0f;
-    const bin = ((h[off] & 0x7f) << 24) | (h[off + 1] << 16) | (h[off + 2] << 8) | h[off + 3];
-    return String(bin % 1_000_000).padStart(6, '0');
-}
-
-function base32Decode(input) {
-    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-    const clean = String(input || '').toUpperCase().replace(/[\s=-]/g, '');
-    if (clean.length < 16) return null; // at least 80 bits
-    let bits = 0;
-    let value = 0;
-    const out = [];
-    for (const ch of clean) {
-        const idx = alphabet.indexOf(ch);
-        if (idx === -1) return null;
-        value = (value << 5) | idx;
-        bits += 5;
-        if (bits >= 8) {
-            out.push((value >>> (bits - 8)) & 0xff);
-            bits -= 8;
-        }
-    }
-    return new Uint8Array(out);
 }
 
 /* ---------- cookies & origin ---------- */

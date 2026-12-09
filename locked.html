@@ -26,8 +26,8 @@
             <span class="kicker">OWNER ONLY</span>
             <h1 id="lock-title">Owner login</h1>
 
-            <p class="lock-copy when-locked">Uploading and managing resources is restricted to the site owner. Enter your password and the 6-digit code from your authenticator app.</p>
-            <p class="lock-copy when-unconfigured">Owner login isn't fully set up yet. Add <code>RESOURCES_PASSWORD</code>, <code>OWNER_TOTP_SECRET</code> and <code>SESSION_SECRET</code> in Cloudflare Pages, then redeploy.</p>
+            <p class="lock-copy when-locked">Uploading and managing resources is restricted to the site owner. Enter your password to continue.</p>
+            <p class="lock-copy when-unconfigured">Owner login isn't set up yet. Add a <code>RESOURCES_PASSWORD</code> secret and the <code>RESOURCES_KV</code> binding in Cloudflare Pages, then redeploy.</p>
 
             <form class="lock-form when-locked" id="lock-form" autocomplete="on">
                 <label for="password" class="sr-only">Password</label>
@@ -35,11 +35,6 @@
                     <i class="fas fa-key" aria-hidden="true"></i>
                     <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required autofocus>
                     <button type="button" class="toggle-visibility" aria-label="Show password"><i class="fas fa-eye"></i></button>
-                </div>
-                <label for="code" class="sr-only">Authenticator code</label>
-                <div class="input-wrap">
-                    <i class="fas fa-mobile-screen" aria-hidden="true"></i>
-                    <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="6-digit code" autocomplete="one-time-code" required class="code-input">
                 </div>
                 <button type="submit" class="btn btn-primary lock-submit">
                     <span>Unlock</span> <i class="fas fa-arrow-right"></i>
@@ -55,7 +50,6 @@
         (function () {
             var form = document.getElementById('lock-form');
             var input = document.getElementById('password');
-            var code = document.getElementById('code');
             var error = document.querySelector('.lock-error');
             var submit = document.querySelector('.lock-submit');
             var toggle = document.querySelector('.toggle-visibility');
@@ -77,12 +71,11 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'same-origin',
-                    body: JSON.stringify({ password: input.value, code: code.value })
+                    body: JSON.stringify({ password: input.value })
                 }).then(function (res) {
                     if (res.ok) {
                         // Reload the page that was requested; it's now unlocked.
-                        var here = location.pathname.indexOf('/resources/admin') === 0 ? location.href : '/resources/admin/';
-                        location.replace(here);
+                        location.replace('/resources/');
                         return;
                     }
                     return res.json().catch(function () { return {}; }).then(function (data) {
@@ -90,8 +83,7 @@
                     });
                 }).catch(function (err) {
                     error.textContent = err.message;
-                    code.value = '';
-                    code.focus();
+                    input.select();
                     submit.disabled = false;
                     submit.classList.remove('is-loading');
                 });

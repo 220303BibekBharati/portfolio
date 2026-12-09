@@ -643,11 +643,6 @@
     padding-right: 52px;
 }
 
-.vault-body .code-input {
-    font-family: var(--font-mono);
-    letter-spacing: 0.3em;
-}
-
 .owner-link {
     width: 42px;
     padding: 0;
@@ -657,20 +652,24 @@
     color: var(--text-muted);
 }
 
-.owner-link.is-owner {
-    width: auto;
-    padding: 0 16px;
-    border-color: rgba(var(--primary-rgb), 0.4);
+/* Visitors: library uses the full width (no upload column) */
+body[data-mode="public"] .vault-layout {
+    grid-template-columns: 1fr;
+}
+
+.owner-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -12px 0 24px;
+    padding: 12px 16px;
+    border: 1px solid rgba(var(--primary-rgb), 0.3);
+    border-radius: 14px;
+    background: rgba(var(--primary-rgb), 0.06);
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.owner-banner i {
     color: var(--primary);
-}
-
-@media (max-width: 560px) {
-    .owner-link.is-owner span {
-        display: inline;
-    }
-}
-
-.vault-body .code-input::placeholder {
-    letter-spacing: normal;
-    font-family: var(--font-body);
 }
