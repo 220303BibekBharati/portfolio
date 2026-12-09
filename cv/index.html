@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c10">
+    <title>CV — Bibek Bharati | Cybersecurity Professional</title>
+    <meta name="description" content="Curriculum vitae of Bibek Bharati — cybersecurity professional (SOC, incident response, cloud and IoT security).">
+    <meta name="author" content="Bibek Bharati">
+    <link rel="canonical" href="https://bibekbharati.com.np/cv/">
+    <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f172a;
+            --soft: #475569;
+            --muted: #64748b;
+            --rule: #e2e8f0;
+            --accent: #047857;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: #0a0c10;
+            color: var(--ink);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* toolbar */
+        .cv-bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: calc(12px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+            background: rgba(10, 12, 16, 0.92);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.08);
+            color: #e8ecf1;
+        }
+
+        .cv-bar a,
+        .cv-bar button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(226, 232, 240, 0.15);
+            background: transparent;
+            color: #e8ecf1;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cv-bar button.primary {
+            border-color: #6ee7b7;
+            background: #6ee7b7;
+            color: #03140d;
+        }
+
+        .cv-bar .actions { display: flex; gap: 8px; }
+
+        /* sheet */
+        .sheet {
+            width: min(210mm, calc(100% - 32px));
+            min-height: 297mm;
+            margin: 28px auto 48px;
+            padding: 18mm 18mm 16mm;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            font-size: 10pt;
+        }
+
+        .cv-head {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--ink);
+        }
+
+        .cv-head h1 {
+            font-size: 26pt;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+        }
+
+        .cv-head .role {
+            margin-top: 4px;
+            color: var(--accent);
+            font-size: 11.5pt;
+            font-weight: 600;
+        }
+
+        .cv-head img {
+            width: 26mm;
+            height: 26mm;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: 50% 15%;
+            border: 1px solid var(--rule);
+        }
+
+        .contact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 18px;
+            margin-top: 12px;
+            color: var(--soft);
+            font-size: 9pt;
+        }
+
+        .contact span { display: inline-flex; align-items: center; gap: 6px; }
+        .contact i { color: var(--accent); font-size: 8pt; }
+
+        .cv-body {
+            display: grid;
+            grid-template-columns: 1fr 62mm;
+            gap: 10mm;
+            margin-top: 16px;
+        }
+
+        section + section { margin-top: 16px; }
+
+        h2 {
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--rule);
+            color: var(--accent);
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        p { color: var(--soft); }
+
+        .entry + .entry { margin-top: 10px; }
+
+        .entry-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: baseline;
+        }
+
+        .entry h3 { font-size: 10.5pt; font-weight: 600; }
+        .entry .when { flex-shrink: 0; color: var(--muted); font-size: 9pt; font-variant-numeric: tabular-nums; }
+        .entry .where { color: var(--soft); font-size: 9.5pt; }
+        .entry .note { margin-top: 2px; color: var(--muted); font-size: 9pt; }
+
+        ul.bullets { list-style: none; display: grid; gap: 4px; }
+        ul.bullets li { position: relative; padding-left: 12px; color: var(--soft); }
+        ul.bullets li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .chips span { padding: 2px 8px; border: 1px solid var(--rule); border-radius: 4px; color: var(--soft); font-size: 8.5pt; }
+
+        .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: #ecfdf5; color: var(--accent); font-size: 7.5pt; font-weight: 600; vertical-align: middle; }
+
+        .cv-foot {
+            margin-top: 18px;
+            padding-top: 10px;
+            border-top: 1px solid var(--rule);
+            color: var(--muted);
+            font-size: 8pt;
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            .sheet { min-height: 0; padding: 24px 20px; margin-top: 16px; font-size: 14px; }
+            .cv-head h1 { font-size: 28px; }
+            .cv-head img { width: 72px; height: 72px; }
+            .cv-body { grid-template-columns: 1fr; gap: 0; }
+            .cv-body aside { margin-top: 16px; }
+            .cv-bar a, .cv-bar button { padding: 0 12px; }
+            .entry-head { flex-direction: column; gap: 0; }
+        }
+
+        @page { size: A4; margin: 0; }
+
+        @media print {
+            body { background: #fff; }
+            .cv-bar { display: none; }
+            .sheet { width: 210mm; min-height: 297mm; margin: 0; border-radius: 0; box-shadow: none; }
+            a { text-decoration: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cv-bar">
+        <a href="/"><i class="fas fa-arrow-left"></i><span class="label">Portfolio</span></a>
+        <div class="actions">
+            <a href="mailto:bharatibibek66@gmail.com"><i class="fas fa-envelope"></i><span class="label">Contact</span></a>
+            <button type="button" class="primary" onclick="window.print()"><i class="fas fa-file-pdf"></i> Save as PDF</button>
+        </div>
+    </div>
+
+    <main class="sheet">
+        <header class="cv-head">
+            <div>
+                <h1>Bibek Bharati</h1>
+                <p class="role">Cybersecurity Professional · SOC · Incident Response · Cloud &amp; IoT Security</p>
+                <div class="contact">
+                    <span><i class="fas fa-envelope"></i><a href="mailto:bharatibibek66@gmail.com">bharatibibek66@gmail.com</a></span>
+                    <span><i class="fas fa-phone"></i><a href="tel:+9779866525821">(+977) 9866525821</a></span>
+                    <span><i class="fas fa-location-dot"></i>Kathmandu, Nepal</span>
+                    <span><i class="fas fa-globe"></i><a href="https://bibekbharati.com.np/">bibekbharati.com.np</a></span>
+                    <span><i class="fab fa-github"></i><a href="https://github.com/bharatibibek/bharatibibek">github.com/bharatibibek</a></span>
+                </div>
+            </div>
+            <img src="/assets/bibek-bharati.webp" alt="Bibek Bharati">
+        </header>
+
+        <div class="cv-body">
+            <div>
+                <section>
+                    <h2>Profile</h2>
+                    <p>Cybersecurity-focused professional with a strong interest in defending systems, analysing threats, and building secure digital experiences that are both resilient and practical. My background combines cybersecurity fundamentals, ethical hacking, and modern web development, allowing me to approach security with a balance of technical depth and product clarity.</p>
+                </section>
+
+                <section>
+                    <h2>Education</h2>
+                    <div class="entry">
+                        <div class="entry-head"><h3>MSc Cyber Security Management <span class="badge">Current</span></h3><span class="when">2026 – 2027</span></div>
+                        <p class="where">Coventry University</p>
+                    </div>
+                    <div class="entry">
+                        <div class="entry-head"><h3>BSc Cyber Security &amp; Ethical Hacking</h3><span class="when">2022 – 2025</span></div>
+                        <p class="where">Softwarica College of IT &amp; E-Commerce / Coventry University</p>
+                    </div>
+                    <div class="entry">
+                        <div class="entry-head"><h3>+2 in Science</h3><span class="when">2019 – 2021</span></div>
+                        <p class="where">Morgan International College, Kathmandu</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Projects</h2>
+                    <div class="entry">
+                        <div class="entry-head"><h3>Cyber Analysis Platform</h3><span class="when">Python · Web App</span></div>
+                        <p class="where">Security-aware web toolset focused on safer user decisions and practical threat visibility.</p>
+                        <p class="note">bibekbharati4121.pythonanywhere.com</p>
+                    </div>
+                    <div class="entry">
+                        <div class="entry-head"><h3>E-commerce Experience</h3><span class="when">UX · UI · Frontend</span></div>
+                        <p class="where">Conversion-focused storefront with structured product presentation and simplified UX flows.</p>
+                    </div>
+                    <div class="entry">
+                        <div class="entry-head"><h3>Personal Brand Interface</h3><span class="when">HTML · CSS · JavaScript</span></div>
+                        <p class="where">Portfolio and research library with a secured, owner-only publishing workflow.</p>
+                        <p class="note">bibekbharati.com.np</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Research</h2>
+                    <div class="entry">
+                        <div class="entry-head"><h3>Quantum Computing and Cybersecurity — Research Paper 01</h3><span class="when">Dec 2026</span></div>
+                        <p class="where">Foundations, historical development and the post-quantum transition.</p>
+                        <p class="note">bibekbharati.com.np/resources</p>
+                    </div>
+                </section>
+            </div>
+
+            <aside>
+                <section>
+                    <h2>Focus Areas</h2>
+                    <ul class="bullets">
+                        <li>SOC operations and monitoring</li>
+                        <li>Incident response and triage</li>
+                        <li>Cloud security and misconfiguration review</li>
+                        <li>IoT security assessment</li>
+                        <li>Secure system design and digital resilience</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2>Technical Skills</h2>
+                    <div class="chips">
+                        <span>Threat detection</span>
+                        <span>Security operations</span>
+                        <span>Incident response</span>
+                        <span>Cloud &amp; identity security</span>
+                        <span>Vulnerability assessment</span>
+                        <span>Ethical hacking</span>
+                        <span>Secure frontend practices</span>
+                        <span>Python</span>
+                        <span>HTML / CSS / JavaScript</span>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Certification</h2>
+                    <div class="entry">
+                        <h3>Ethical Hacker</h3>
+                        <p class="where">Cisco Networking Academy</p>
+                        <p class="note">Issued Apr 04, 2025 · 70 hours</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2>Availability</h2>
+                    <p>Open to collaborations, security-focused product work, and meaningful opportunities where thoughtful design and technical rigor matter.</p>
+                </section>
+            </aside>
+        </div>
+
+        <p class="cv-foot">bibekbharati.com.np · References available on request</p>
+    </main>
+</body>
+</html>

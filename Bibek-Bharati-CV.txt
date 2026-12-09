@@ -9,7 +9,8 @@ Profile
 I am a cybersecurity-focused professional with a strong interest in defending systems, analyzing threats, and building secure digital experiences that are both resilient and practical. My background combines cybersecurity fundamentals, ethical hacking, and modern web development, allowing me to approach security with a balance of technical depth and product clarity.
 
 Education
-- Bachelor of Cyber Security and Ethical Hacking, Coventry University, Kathmandu (2022 – Present)
+- MSc Cyber Security Management, Coventry University (2026 – 2027, current)
+- BSc Cyber Security & Ethical Hacking, Softwarica College of IT & E-Commerce / Coventry University (2022 – 2025)
 - +2 in Science, Morgan International College, Kathmandu (2019 – 2021)
 
 Core Focus Areas
@@ -30,7 +31,7 @@ Technical Skills
 - Web technologies and secure frontend practices
 
 Portfolio
-- bibekbharati.com.np
+- bibekbharati.com.np  (formatted CV: bibekbharati.com.np/cv/)
 - https://github.com/bharatibibek/bharatibibek
 
 Availability
