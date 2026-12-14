@@ -1,0 +1,6 @@
+# Local test server (dev.cmd) — never deployed
+.dev/
+.wrangler/
+dev.cmd
+dev.mjs
+node_modules/

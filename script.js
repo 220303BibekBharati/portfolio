@@ -73,12 +73,17 @@ function initTyping() {
     const typedText = document.querySelector('.typed-text');
     if (!typedText) return;
 
-    const phrases = [
+    let phrases = [
         'soc.analysis --mode active',
         'incident.response --status ready',
         'cloud.audit --review critical',
         'iot.security --scan stable'
     ];
+    // Phrases set in the Studio arrive as a data attribute on the element.
+    try {
+        const custom = JSON.parse(typedText.dataset.phrases || 'null');
+        if (Array.isArray(custom) && custom.length) phrases = custom.map(String);
+    } catch (e) { /* keep defaults */ }
 
     let phraseIndex = 0;
     let charIndex = 0;

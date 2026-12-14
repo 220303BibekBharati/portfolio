@@ -22,6 +22,9 @@ import {
     renderPostPage, extractHeader, splitTags, renderBody, readMinutes, autoSummary, safeCover,
     slugify as slugifyPost,
 } from '../../lib/blog-render.js';
+import {
+    SITE_KEY, HISTORY_KEY, HISTORY_KEEP, DEFAULT_SITE, sanitizeSite, renderHome,
+} from '../../lib/site-content.js';
 
 const COOKIE = '__Host-res_owner';
 const SESSION_SECONDS = 60 * 60 * 12;    // 12 hours, then sign in again
@@ -29,7 +32,9 @@ const MAX_PASSWORD_CHARS = 512;
 const LOG_KEEP = 30;                       // sign-in / failed-attempt entries kept for the owner
 const DOC_PREFIX = 'doc:';
 const POST_PREFIX = 'post:';
-const JSON_ONLY = new Set(['/api/login', '/api/delete', '/api/blog/save', '/api/blog/delete', '/api/blog/preview', '/api/security/logout-all']);
+const JSON_ONLY = new Set(['/api/login', '/api/delete', '/api/blog/save', '/api/blog/delete', '/api/blog/preview', '/api/security/logout-all',
+    '/api/site/save', '/api/site/preview', '/api/site/restore', '/api/site/reset']);
+const MAX_SITE_CHARS = 200000;
 const MAX_POST_CHARS = 300000;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_DOC_BYTES = 25 * 1024 * 1024; // Cloudflare KV value limit
@@ -180,6 +185,13 @@ export async function onRequest(context) {
             if (problem) return json({ error: problem }, 503);
             if (!(await isOwner(request, env))) return json({ error: 'Owner login required' }, 401);
             return blogApi(context, path.slice('/api/blog/'.length), url);
+        }
+
+        if (path.startsWith('/api/site/')) {
+            const problem = configProblem(env);
+            if (problem) return json({ error: problem }, 503);
+            if (!(await isOwner(request, env))) return json({ error: 'Owner login required' }, 401);
+            return siteApi(context, path.slice('/api/site/'.length));
         }
 
         // The raw login and studio files are never served directly: only through the routes above/below.
@@ -408,6 +420,92 @@ async function isStaticPost(context, slug) {
     } catch {
         return false;
     }
+}
+
+/* =========================================================
+   Homepage content API (owner only) — used by the Studio "Website" tab
+   ========================================================= */
+
+async function siteApi(context, action) {
+    const { request, env } = context;
+    const kv = env.RESOURCES_KV;
+    const method = request.method;
+    const readHistory = async () => {
+        const h = await kv.get(HISTORY_KEY, 'json');
+        return Array.isArray(h) ? h : [];
+    };
+    const historySummary = (h) => h.map((x, i) => ({ index: i, at: x.updated || '', note: x.note || '' }));
+    const pushHistory = async (h, entry, note) => {
+        if (!entry) return h;
+        const next = [{ ...entry, note }, ...h].slice(0, HISTORY_KEEP);
+        await kv.put(HISTORY_KEY, JSON.stringify(next));
+        return next;
+    };
+
+    if (action === 'get' && method === 'GET') {
+        const [saved, history] = await Promise.all([kv.get(SITE_KEY, 'json'), readHistory()]);
+        return json({
+            content: sanitizeSite(saved || DEFAULT_SITE),
+            saved: Boolean(saved),
+            updated: saved ? saved.updated || '' : '',
+            history: historySummary(history),
+        });
+    }
+
+    if (method !== 'POST') return json({ error: 'Not found' }, 404);
+
+    let data;
+    try {
+        const raw = await request.text();
+        if (raw.length > MAX_SITE_CHARS) return json({ error: 'The website content is too large.' }, 413);
+        data = JSON.parse(raw);
+    } catch {
+        return json({ error: 'Bad request' }, 400);
+    }
+
+    if (action === 'preview') {
+        return new Response(renderHome(sanitizeSite(data.content), { preview: true }), {
+            status: 200,
+            headers: { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE_HEADERS },
+        });
+    }
+
+    const current = await kv.get(SITE_KEY, 'json');
+    let history = await readHistory();
+    const store = async (content) => {
+        const clean = sanitizeSite(content);
+        clean.updated = new Date().toISOString();
+        await kv.put(SITE_KEY, JSON.stringify(clean));
+        return clean;
+    };
+
+    if (action === 'save') {
+        // Optimistic lock: refuse to overwrite a newer save made on another device.
+        // (An empty base means "nothing was saved when I opened the editor".)
+        if (current && current.updated && String(data.base || '') !== current.updated && !data.force) {
+            return json({ error: 'The website was changed on another device since you opened it.', conflict: true }, 409);
+        }
+        history = await pushHistory(history, current, 'Before save');
+        const clean = await store(data.content);
+        return json({ ok: true, content: clean, updated: clean.updated, history: historySummary(history) });
+    }
+
+    if (action === 'restore') {
+        const i = Number(data.index);
+        if (!Number.isInteger(i) || !history[i]) return json({ error: 'That version no longer exists.' }, 404);
+        const chosen = history[i];
+        history = await pushHistory(history, current, 'Before restore');
+        const clean = await store(chosen);
+        return json({ ok: true, content: clean, updated: clean.updated, history: historySummary(history) });
+    }
+
+    if (action === 'reset') {
+        history = await pushHistory(history, current, 'Before reset to original');
+        await kv.delete(SITE_KEY);
+        return json({ ok: true, content: sanitizeSite(DEFAULT_SITE), updated: '', history: historySummary(history) });
+    }
+
+    return json({ error: 'Not found' }, 404);
 }
 
 /* =========================================================

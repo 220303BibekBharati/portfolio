@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=20261214">
+    <link rel="stylesheet" href="/style.css?v=20261215">
     <style>
         body { min-height: 100vh; background: var(--bg); }
 
@@ -162,6 +162,100 @@
         .sec-table td.dev { color: var(--text-muted); max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @media (max-width: 900px) { .sec-grid { grid-template-columns: 1fr; } }
 
+        /* ---------- overview tab ---------- */
+        .ov-hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .ov-hello h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.3rem); }
+        .ov-hello p { color: var(--text-soft); }
+        .ov-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .ov-stat { padding: 16px 18px; display: grid; gap: 4px; }
+        .ov-stat span { font: 600 .7rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+        .ov-stat strong { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.2; }
+        .ov-stat small { color: var(--text-soft); font-size: .8rem; }
+        .ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .ov-card { padding: 20px; display: grid; gap: 12px; align-content: start; }
+        .ov-card h2 { font-family: var(--font-display); font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .ov-card h2 .st-btn { margin-left: auto; }
+        .ov-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+        .ov-action { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: none; color: var(--text); font: 600 .88rem var(--font-body); cursor: pointer; text-align: left; }
+        .ov-action i { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(var(--primary-rgb), .1); color: var(--primary); }
+        .ov-action:hover { border-color: rgba(var(--primary-rgb), .5); }
+        .ov-list { list-style: none; display: grid; gap: 6px; }
+        .ov-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .88rem; }
+        .ov-list li > i { width: 18px; text-align: center; color: var(--primary); }
+        .ov-list .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ov-list small { color: var(--text-muted); font-family: var(--font-mono); font-size: .72rem; white-space: nowrap; }
+        .ov-list a { color: var(--text-soft); }
+        .ov-list a:hover { color: var(--primary); }
+        .ov-profile { display: flex; gap: 16px; align-items: center; }
+        .ov-profile img { width: 84px; height: 84px; flex: none; border-radius: 14px; object-fit: cover; object-position: 50% 15%; background: #fff; }
+        .ov-profile dl { display: grid; gap: 3px; font-size: .86rem; color: var(--text-soft); min-width: 0; }
+        .ov-profile dt { font-family: var(--font-display); font-size: 1.1rem; color: var(--text); }
+        @media (max-width: 900px) { .ov-grid { grid-template-columns: 1fr; } }
+
+        /* ---------- website tab ---------- */
+        .ws-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 16px; position: sticky; top: 66px; z-index: 20; }
+        .ws-bar .msg { margin-right: auto; font-size: .88rem; color: var(--text-soft); display: flex; align-items: center; gap: 8px; }
+        .ws-bar .msg.dirty { color: var(--warning); }
+        .ws-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+        .ws-nav { padding: 8px; display: grid; gap: 2px; position: sticky; top: 140px; }
+        .ws-nav button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 9px; background: none; color: var(--text-soft); font: 600 .86rem var(--font-body); cursor: pointer; text-align: left; }
+        .ws-nav button i { width: 18px; text-align: center; }
+        .ws-nav button:hover { color: var(--text); }
+        .ws-nav button[aria-current="true"] { background: rgba(var(--primary-rgb), .1); color: var(--primary); }
+        .ws-form { padding: 20px; display: grid; gap: 16px; }
+        .ws-form h2 { font-family: var(--font-display); font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+        .ws-help { font-size: .85rem; color: var(--text-muted); }
+        .ws-field { display: grid; gap: 6px; }
+        .ws-field > small { font-size: .78rem; color: var(--text-muted); }
+        .ws-check { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--text-soft); cursor: pointer; }
+        .ws-check input { width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+        .ws-icon { display: flex; gap: 8px; align-items: center; }
+        .ws-icon > i { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--primary); font-size: 1.1rem; }
+        .ws-img { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .ws-img .thumb { width: 96px; height: 72px; flex: none; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-strong); display: grid; place-items: center; color: var(--text-muted); font-size: .7rem; text-align: center; }
+        .ws-img .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+        .ws-img input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .ws-img .st-input { flex: 1 1 220px; }
+        .ws-sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+        .li-list { display: grid; gap: 10px; }
+        .li-item { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel-strong); }
+        .li-item > summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; cursor: pointer; list-style: none; }
+        .li-item > summary::-webkit-details-marker { display: none; }
+        .li-item > summary .num { font: .72rem var(--font-mono); color: var(--text-muted); }
+        .li-item > summary .sum { flex: 1; min-width: 0; font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .li-item[open] > summary { border-bottom: 1px solid var(--line); }
+        .li-item .li-body { padding: 14px; display: grid; gap: 12px; }
+        .li-item.is-hidden .sum { opacity: .5; text-decoration: line-through; }
+        .li-btn { height: 30px; width: 30px; flex: none; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-soft); cursor: pointer; }
+        .li-btn:hover { border-color: var(--line-strong); color: var(--primary); }
+        .li-btn.del:hover { color: var(--danger); }
+        .li-btn[disabled] { opacity: .3; pointer-events: none; }
+        .swatches { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .swatch { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+        .swatch[aria-pressed="true"] { border-color: var(--text); }
+        .swatches input[type="color"] { width: 46px; height: 38px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 10px; background: none; cursor: pointer; }
+        .ws-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .pv { position: sticky; top: 140px; padding: 12px; display: grid; gap: 10px; }
+        .pv-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+        .pv-head .seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 9px; }
+        .pv-head .seg button { height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--text-soft); cursor: pointer; font: 600 .76rem var(--font-body); display: inline-flex; align-items: center; gap: 6px; }
+        .pv-head .seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
+        .pv-box { position: relative; overflow: hidden; height: calc(100vh - 240px); min-height: 420px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); }
+        .pv-box iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: var(--bg); }
+        .pv small { color: var(--text-muted); font-size: .78rem; }
+        @media (max-width: 1350px) {
+            .ws-grid { grid-template-columns: 200px minmax(0, 1fr); }
+            .pv { grid-column: 1 / -1; position: static; }
+            .pv-box { height: 70vh; }
+        }
+        @media (max-width: 800px) {
+            .ws-grid { grid-template-columns: 1fr; }
+            .ws-nav { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ws-bar { position: static; }
+            .ws-checks { grid-template-columns: 1fr; }
+            .ws-form { padding: 14px; }
+        }
+
         /* ---------- toast ---------- */
         .toast {
             position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 20px); opacity: 0;
@@ -195,7 +289,9 @@
     <div class="st-bar">
         <div class="st-brand"><span class="brand-mark">B</span> STUDIO <small>owner</small></div>
         <div class="st-tabs" role="tablist">
-            <button class="st-tab" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="true"><i class="fas fa-pen-nib"></i> BLOG</button>
+            <button class="st-tab" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true"><i class="fas fa-gauge-high"></i> OVERVIEW</button>
+            <button class="st-tab" role="tab" id="tab-site" aria-controls="panel-site" aria-selected="false"><i class="fas fa-wand-magic-sparkles"></i> WEBSITE</button>
+            <button class="st-tab" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false"><i class="fas fa-pen-nib"></i> BLOG</button>
             <button class="st-tab" role="tab" id="tab-res" aria-controls="panel-res" aria-selected="false"><i class="fas fa-book-open"></i> RESOURCES</button>
             <button class="st-tab" role="tab" id="tab-sec" aria-controls="panel-sec" aria-selected="false"><i class="fas fa-shield-halved"></i> SECURITY</button>
         </div>
@@ -209,8 +305,87 @@
     </div>
 
     <main class="st-main">
+        <!-- ================= OVERVIEW ================= -->
+        <section id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+            <div class="ov-hello">
+                <div>
+                    <h1>Hi, <span id="ov-name">there</span> 👋</h1>
+                    <p>Everything about your website in one place.</p>
+                </div>
+                <a class="st-btn" href="/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Open my website</a>
+            </div>
+            <div class="ov-stats" id="ov-stats"></div>
+            <div class="ov-grid">
+                <div class="st-panel ov-card">
+                    <h2><i class="fas fa-bolt" style="color:var(--primary)"></i> Quick actions</h2>
+                    <div class="ov-actions">
+                        <button class="ov-action" type="button" data-go="add-project"><i class="fas fa-plus"></i> Add a project</button>
+                        <button class="ov-action" type="button" data-go="new-post"><i class="fas fa-pen-nib"></i> Write a blog post</button>
+                        <button class="ov-action" type="button" data-go="sec:announce"><i class="fas fa-bullhorn"></i> Post an announcement</button>
+                        <button class="ov-action" type="button" data-go="sec:profile"><i class="fas fa-id-badge"></i> Edit my profile</button>
+                        <button class="ov-action" type="button" data-go="sec:about"><i class="fas fa-user"></i> Write about me</button>
+                        <button class="ov-action" type="button" data-go="sec:look"><i class="fas fa-palette"></i> Change colours</button>
+                        <button class="ov-action" type="button" data-go="sec:certs"><i class="fas fa-certificate"></i> Add a certificate</button>
+                        <button class="ov-action" type="button" data-go="upload"><i class="fas fa-cloud-arrow-up"></i> Upload a resource</button>
+                    </div>
+                </div>
+                <div class="st-panel ov-card">
+                    <h2><i class="fas fa-heart-pulse" style="color:var(--primary)"></i> Website check-up</h2>
+                    <ul class="sec-checks" id="ov-checks"><li>Loading…</li></ul>
+                </div>
+                <div class="st-panel ov-card">
+                    <h2><i class="fas fa-id-badge" style="color:var(--secondary)"></i> My profile <button class="st-btn small" type="button" data-go="sec:profile"><i class="fas fa-pen"></i> Edit</button></h2>
+                    <div id="ov-profile"></div>
+                </div>
+                <div class="st-panel ov-card">
+                    <h2><i class="fas fa-folder-open" style="color:var(--secondary)"></i> My projects <button class="st-btn small primary" type="button" data-go="add-project"><i class="fas fa-plus"></i> Add</button></h2>
+                    <ul class="ov-list" id="ov-projects"><li>Loading…</li></ul>
+                </div>
+                <div class="st-panel ov-card">
+                    <h2><i class="fas fa-pen-nib" style="color:var(--secondary)"></i> Blog posts <button class="st-btn small" type="button" data-go="new-post"><i class="fas fa-plus"></i> New</button></h2>
+                    <ul class="ov-list" id="ov-posts"><li>Loading…</li></ul>
+                </div>
+                <div class="st-panel ov-card">
+                    <h2><i class="fas fa-shield-halved" style="color:var(--secondary)"></i> Recent sign-ins <button class="st-btn small" type="button" data-go="security"><i class="fas fa-arrow-right"></i> Security</button></h2>
+                    <ul class="ov-list" id="ov-signins"><li>Loading…</li></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= WEBSITE ================= -->
+        <section id="panel-site" role="tabpanel" aria-labelledby="tab-site" hidden>
+            <div class="restore" id="ws-restore" hidden>
+                <i class="fas fa-clock-rotate-left"></i>
+                <span style="flex:1">You have unpublished website changes saved on this device.</span>
+                <button class="st-btn small" type="button" id="ws-restore-yes">Bring them back</button>
+                <button class="st-btn small" type="button" id="ws-restore-no">Throw away</button>
+            </div>
+            <div class="st-panel ws-bar">
+                <span class="msg" id="ws-msg">Loading…</span>
+                <a class="st-btn" href="/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Live site</a>
+                <button class="st-btn" type="button" id="ws-discard" disabled><i class="fas fa-rotate-left"></i> Undo changes</button>
+                <button class="st-btn primary" type="button" id="ws-save" disabled><i class="fas fa-cloud-arrow-up"></i> Save &amp; publish</button>
+            </div>
+            <div class="ws-grid">
+                <nav class="st-panel ws-nav" id="ws-nav" aria-label="Website sections"></nav>
+                <div class="st-panel ws-form" id="ws-form"><p class="bl-empty">Loading…</p></div>
+                <div class="st-panel pv">
+                    <div class="pv-head">
+                        <strong style="font-size:.9rem"><i class="fas fa-eye" style="color:var(--primary)"></i> Live preview</strong>
+                        <div class="seg">
+                            <button type="button" data-dev="desktop" aria-pressed="true"><i class="fas fa-desktop"></i> Computer</button>
+                            <button type="button" data-dev="mobile" aria-pressed="false"><i class="fas fa-mobile-screen"></i> Phone</button>
+                        </div>
+                    </div>
+                    <div class="pv-box" id="pv-box"><iframe id="ws-preview" title="Homepage preview" sandbox="allow-same-origin"></iframe></div>
+                    <small>Updates as you type. Visitors only see your changes after you press “Save &amp; publish”.</small>
+                </div>
+            </div>
+            <datalist id="ws-icons"></datalist>
+        </section>
+
         <!-- ================= BLOG ================= -->
-        <section id="panel-blog" role="tabpanel" aria-labelledby="tab-blog">
+        <section id="panel-blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
             <div class="bl-grid">
                 <aside class="bl-list st-panel">
                     <div class="bl-list-head">
@@ -447,15 +622,20 @@ Your paragraphs…"></textarea>
         }
 
         /* ---------------- tabs ---------------- */
+        var TAB_HASH = { home: '#overview', site: '#website', blog: '#blog', res: '#resources', sec: '#security' };
         function showTab(which) {
-            ['blog', 'res', 'sec'].forEach(function (t) {
+            Object.keys(TAB_HASH).forEach(function (t) {
                 $('tab-' + t).setAttribute('aria-selected', String(t === which));
                 $('panel-' + t).hidden = t !== which;
             });
             if (which === 'res') loadResources();
             if (which === 'sec') loadSecurity();
-            history.replaceState(null, '', which === 'blog' ? '#blog' : which === 'res' ? '#resources' : '#security');
+            if (which === 'home') loadOverview();
+            if (which === 'site') { sizePreview(); refreshSitePreview(); }
+            history.replaceState(null, '', TAB_HASH[which]);
         }
+        $('tab-home').addEventListener('click', function () { showTab('home'); });
+        $('tab-site').addEventListener('click', function () { showTab('site'); });
         $('tab-blog').addEventListener('click', function () { showTab('blog'); });
         $('tab-res').addEventListener('click', function () { showTab('res'); });
         $('tab-sec').addEventListener('click', function () { showTab('sec'); });
@@ -687,7 +867,7 @@ Your paragraphs…"></textarea>
         });
 
         window.addEventListener('beforeunload', function (e) {
-            if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
+            if (state.dirty || site.dirty) { e.preventDefault(); e.returnValue = ''; }
         });
 
         /* ---------- toolbar ---------- */
@@ -1126,12 +1306,612 @@ Your paragraphs…"></textarea>
             }, function () { location.href = '/resources/'; });
         }, 30000);
 
+        /* ================= WEBSITE (homepage content) ================= */
+
+        var site = { content: null, saved: false, updated: '', history: [], dirty: false, sec: 'profile', device: 'desktop', loaded: '', open: {}, jump: null };
+        var SITE_BACKUP = 'studio-site-backup-v1';
+
+        var ICONS = ['fas fa-shield-halved', 'fas fa-shield-alt', 'fas fa-user-shield', 'fas fa-lock', 'fas fa-key', 'fas fa-bug', 'fas fa-user-secret',
+            'fas fa-network-wired', 'fas fa-server', 'fas fa-cloud', 'fas fa-microchip', 'fas fa-wifi', 'fas fa-code', 'fas fa-laptop-code', 'fas fa-terminal',
+            'fas fa-database', 'fas fa-globe', 'fas fa-mobile-screen', 'fas fa-shopping-cart', 'fas fa-chart-line', 'fas fa-robot', 'fas fa-brain',
+            'fas fa-graduation-cap', 'fas fa-certificate', 'fas fa-award', 'fas fa-crosshairs', 'fas fa-magnifying-glass', 'fas fa-fingerprint', 'fas fa-eye',
+            'fas fa-flask', 'fas fa-gears', 'fas fa-rocket', 'fas fa-book', 'fas fa-pen-nib', 'fas fa-camera', 'fas fa-gamepad', 'fas fa-star', 'fas fa-heart',
+            'fas fa-briefcase', 'fas fa-users', 'fas fa-lightbulb', 'fab fa-github', 'fab fa-python', 'fab fa-js', 'fab fa-react', 'fab fa-aws', 'fab fa-linux',
+            'fab fa-docker', 'fab fa-android', 'fab fa-apple'];
+        var OPTIONS = {
+            socials: [['linkedin', 'LinkedIn'], ['github', 'GitHub'], ['website', 'Website'], ['x', 'X (Twitter)'], ['instagram', 'Instagram'], ['facebook', 'Facebook'],
+                ['youtube', 'YouTube'], ['medium', 'Medium'], ['tryhackme', 'TryHackMe'], ['hackthebox', 'Hack The Box'], ['credly', 'Credly'], ['other', 'Other link']],
+            styles: [['one', 'Green glow'], ['two', 'Blue glow'], ['three', 'Soft glow']]
+        };
+        var ACCENTS = [['#c6f36b', 'Lime (original)'], ['#5eead4', 'Teal'], ['#60a5fa', 'Blue'], ['#a78bfa', 'Violet'], ['#f472b6', 'Pink'],
+            ['#fb923c', 'Orange'], ['#facc15', 'Yellow'], ['#f87171', 'Red'], ['#4ade80', 'Green']];
+        var SECTION_NAMES = { ticker: 'Scrolling words', monitor: 'Threat Monitor box', about: 'About me', labs: 'Skills / labs', projects: 'Projects',
+            education: 'Education', certifications: 'Certifications', contact: 'Contact' };
+
+        // Every part of the homepage the Studio can edit. [path, label, type, hint]
+        var SECS = [
+            { id: 'profile', icon: 'fa-id-badge', label: 'Profile & intro', anchor: 'home', help: 'The first thing visitors see: your name, headline, photo and buttons.',
+                fields: [['profile.name', 'Your name'], ['profile.role', 'Job title (on the ID badge)'], ['hero.eyebrow', 'Small label above the headline'],
+                    ['hero.line1', 'Headline, line 1'], ['hero.line2', 'Headline, line 2 (coloured)'], ['hero.subtitle', 'Subtitle'], ['hero.intro', 'Intro paragraph', 'area'],
+                    ['profile.photo', 'Profile photo', 'photo'], ['profile.cvUrl', '“Download CV” link', 'url', 'Leave empty to hide the button.'],
+                    ['profile.githubUrl', '“GitHub” button link', 'url', 'Leave empty to hide the button.'], ['hero.badgeFocus', 'ID badge: focus'],
+                    ['hero.badgeBase', 'ID badge: based in'], ['hero.badgeOrg', 'ID badge: top text'], ['hero.badgeId', 'ID badge: ID number'],
+                    ['profile.brand', 'Logo text (top left)'], ['profile.mark', 'Logo letter']] },
+            { id: 'projects', icon: 'fa-folder-open', label: 'Projects', anchor: 'projects', help: 'Add, edit, reorder or hide projects. The order here is the order on your site.',
+                fields: [['projects.heading', 'Section heading']],
+                list: { key: 'projects.items', add: 'Add a project', sum: 'title', hide: 'hidden', max: 40,
+                    blank: { title: 'New project', tag: 'PROJECT', status: 'LIVE', description: '', tech: [], url: '', linkText: 'Open Project', codeUrl: '', icon: 'fas fa-code', style: 'one', image: '', hidden: false },
+                    item: [['title', 'Project name'], ['description', 'Short description', 'area'], ['url', 'Project link (live site)', 'url'],
+                        ['codeUrl', 'Code link (GitHub — optional)', 'url'], ['tag', 'Category label (e.g. SECURITY)'], ['status', 'Status badge (e.g. LIVE, BETA — empty to hide)'],
+                        ['tech', 'Technologies (separate with commas)', 'csv'], ['linkText', 'Link button text'],
+                        ['image', 'Picture (optional — otherwise the icon is shown)', 'image'], ['icon', 'Icon', 'icon'], ['style', 'Card colour', 'select:styles'],
+                        ['hidden', 'Hide this project from the website', 'check']] } },
+            { id: 'announce', icon: 'fa-bullhorn', label: 'Announcement', anchor: 'home', help: 'A short message at the top of your homepage — e.g. “Open to work” or “New blog post: …”.',
+                fields: [['announcement.show', 'Show the announcement on my homepage', 'check'], ['announcement.text', 'Message', 'area'],
+                    ['announcement.linkText', 'Button text (optional)'], ['announcement.linkUrl', 'Button link (optional)', 'url']] },
+            { id: 'about', icon: 'fa-user', label: 'About me', anchor: 'about', help: 'Write about yourself. Leave an empty line between paragraphs.',
+                fields: [['about.heading', 'Heading'], ['about.lead', 'Opening (shown larger)', 'area'], ['about.body', 'More about you', 'area-lg']],
+                list: { key: 'about.cards', title: 'Info cards', add: 'Add a card', sum: 'title', max: 6, blank: { icon: 'fas fa-star', label: 'LABEL', title: '' },
+                    item: [['label', 'Small label'], ['title', 'Text'], ['icon', 'Icon', 'icon']] } },
+            { id: 'labs', icon: 'fa-flask', label: 'Skills / labs', anchor: 'labs', fields: [['labs.heading', 'Heading']],
+                list: { key: 'labs.items', add: 'Add a skill', sum: 'title', max: 12, blank: { icon: 'fas fa-flask', title: '', text: '' },
+                    item: [['title', 'Title'], ['text', 'Description', 'area'], ['icon', 'Icon', 'icon']] } },
+            { id: 'education', icon: 'fa-graduation-cap', label: 'Education', anchor: 'education', fields: [['education.heading', 'Heading']],
+                list: { key: 'education.items', add: 'Add education', sum: 'title', max: 12, blank: { dates: '', title: '', institute: '', badge: '', current: false },
+                    item: [['title', 'Degree / course'], ['institute', 'School / university'], ['dates', 'Dates (e.g. 2022 — 2025)'],
+                        ['badge', 'Highlight label (optional, e.g. Current programme)'], ['current', 'I am studying this now', 'check']] } },
+            { id: 'certs', icon: 'fa-certificate', label: 'Certifications', anchor: 'certifications', fields: [['certifications.heading', 'Heading']],
+                list: { key: 'certifications.items', add: 'Add a certificate', sum: 'title', max: 20, blank: { issuer: '', title: '', issued: '', hours: '', status: 'Completed', url: '' },
+                    item: [['title', 'Certificate name'], ['issuer', 'Issued by'], ['issued', 'Date issued'], ['hours', 'Hours / detail (optional)'],
+                        ['status', 'Status (e.g. Completed)'], ['url', 'Link to verify it (optional)', 'url']] } },
+            { id: 'contact', icon: 'fa-address-card', label: 'Contact & links', anchor: 'contact',
+                fields: [['contact.heading', 'Heading'], ['contact.text', 'Text', 'area'], ['contact.email', 'Email', 'email'], ['contact.phone', 'Phone'], ['contact.location', 'Location']],
+                list: { key: 'contact.links', title: 'Social links (icons)', add: 'Add a link', sum: 'type', max: 12, blank: { type: 'linkedin', url: '' },
+                    item: [['type', 'Type', 'select:socials'], ['url', 'Link', 'url']] } },
+            { id: 'look', icon: 'fa-palette', label: 'Look & sections', anchor: 'home', custom: 'look', help: 'Pick your colour, choose which sections appear, and set how your site shows up in Google and when shared.',
+                fields: [['meta.title', 'Browser tab & Google title'], ['meta.description', 'Google description (50–160 characters works best)', 'area'],
+                    ['meta.ogDescription', 'Text shown when your link is shared (WhatsApp, LinkedIn…)']] },
+            { id: 'extras', icon: 'fa-terminal', label: 'Ticker & terminal', anchor: 'monitor-title', help: 'The scrolling words under your intro and the “Threat Monitor” box.',
+                fields: [['ticker', 'Scrolling words (one per line)', 'lines'], ['monitor.user', 'Terminal user name (shown as name@soc:~)'], ['monitor.phrases', 'Commands typed in the terminal (one per line)', 'lines']],
+                list: { key: 'monitor.lines', title: 'Terminal lines', add: 'Add a line', sum: 'text', max: 8, blank: { text: '', accent: false },
+                    item: [['text', 'Line'], ['accent', 'Highlight in colour', 'check']] },
+                list2: { key: 'monitor.stats', title: 'Status cards (up to 3)', add: 'Add a card', sum: 'kicker', max: 3, blank: { kicker: '', value: '', sub: '', meter: 100 },
+                    item: [['kicker', 'Label'], ['value', 'Big value'], ['sub', 'Small text'], ['meter', 'Bar fill (0–100)', 'number']] } },
+            { id: 'history', icon: 'fa-clock-rotate-left', label: 'History & undo', anchor: 'home', custom: 'history',
+                help: 'Each time you publish, the version before it is kept here (the last 15). Restoring one publishes it straight away.' }
+        ];
+
+        function secById(id) { return SECS.filter(function (s) { return s.id === id; })[0] || SECS[0]; }
+        function listSpec(key) {
+            for (var i = 0; i < SECS.length; i++) {
+                if (SECS[i].list && SECS[i].list.key === key) return SECS[i].list;
+                if (SECS[i].list2 && SECS[i].list2.key === key) return SECS[i].list2;
+            }
+            return null;
+        }
+        function getPath(obj, path) {
+            return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);
+        }
+        function setPath(obj, path, val) {
+            var ks = path.split('.'), o = obj;
+            for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = {}; o = o[ks[i]]; }
+            o[ks[ks.length - 1]] = val;
+        }
+        function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+        /* ---------- form building ---------- */
+        var fieldSeq = 0;
+        function fieldHTML(path, label, type, hint) {
+            type = type || 'text';
+            var val = getPath(site.content, path), id = 'wf' + (++fieldSeq);
+            var attrs = ' id="' + id + '" data-path="' + esc(path) + '" data-type="' + esc(type) + '"';
+            if (type === 'check') return '<label class="ws-check"><input type="checkbox"' + attrs + (val ? ' checked' : '') + '> ' + esc(label) + '</label>';
+            var h = '<div class="ws-field"><label class="st-label" for="' + id + '">' + esc(label) + '</label>';
+            if (type === 'area' || type === 'area-lg') {
+                h += '<textarea class="st-textarea" rows="' + (type === 'area' ? 3 : 9) + '"' + attrs + '>' + esc(val || '') + '</textarea>';
+            } else if (type === 'lines') {
+                h += '<textarea class="st-textarea" rows="6"' + attrs + '>' + esc((val || []).join('\n')) + '</textarea>';
+            } else if (type === 'csv') {
+                h += '<input class="st-input"' + attrs + ' value="' + esc((val || []).join(', ')) + '" placeholder="e.g. Python, React, Cloudflare">';
+            } else if (type.indexOf('select:') === 0) {
+                h += '<select class="st-input st-select"' + attrs + '>' + OPTIONS[type.slice(7)].map(function (o) {
+                    return '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+                }).join('') + '</select>';
+            } else if (type === 'icon') {
+                h += '<div class="ws-icon"><i class="' + esc(val || '') + '" data-icon-of="' + id + '"></i><input class="st-input" list="ws-icons"' + attrs + ' value="' + esc(val || '') + '" placeholder="fas fa-shield-halved" autocomplete="off"></div>' +
+                    '<small>Pick from the list, or any free icon name from <a href="https://fontawesome.com/search?o=r&amp;m=free" target="_blank" rel="noopener" style="color:var(--primary)">Font Awesome</a>.</small>';
+            } else if (type === 'image' || type === 'photo') {
+                h += '<div class="ws-img"><span class="thumb" data-thumb-of="' + id + '">' + thumbHTML(val, type) + '</span>' +
+                    '<label class="st-btn small"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="' + esc(path) + '" data-max="' + (type === 'photo' ? 900 : 1400) + '"><i class="fas fa-upload"></i> Upload</label>' +
+                    (val ? '<button class="st-btn small danger" type="button" data-clear="' + esc(path) + '"><i class="fas fa-xmark"></i> Remove</button>' : '') +
+                    '<input class="st-input"' + attrs + ' value="' + esc(val || '') + '" placeholder="…or paste an image link (https://…)"></div>';
+            } else {
+                var inputType = type === 'email' ? 'email' : type === 'number' ? 'number' : 'text';
+                h += '<input class="st-input" type="' + inputType + '"' + attrs + (type === 'url' ? ' inputmode="url" placeholder="https://…"' : '') +
+                    (type === 'number' ? ' min="0" max="100"' : '') + ' value="' + esc(val == null ? '' : val) + '">';
+            }
+            if (hint) h += '<small>' + esc(hint) + '</small>';
+            return h + '</div>';
+        }
+        function thumbHTML(val, type) {
+            if (val) return '<img src="' + esc(val) + '" alt="">';
+            if (type === 'photo') return '<img src="/assets/bibek-bharati.webp" alt="" title="Built-in photo">';
+            return 'No picture';
+        }
+
+        function sumText(L, it) {
+            if (L.key === 'contact.links') {
+                var o = OPTIONS.socials.filter(function (x) { return x[0] === it.type; })[0];
+                return (o ? o[1] : 'Link') + ' — ' + (it.url || 'no link yet');
+            }
+            return it[L.sum] || '(untitled)';
+        }
+        function listHTML(L) {
+            var arr = getPath(site.content, L.key) || [];
+            var h = (L.title ? '<hr class="ws-sep"><span class="st-label">' + esc(L.title) + '</span>' : '') + '<div class="li-list">';
+            arr.forEach(function (it, i) {
+                var k = L.key + '.' + i;
+                var btn = function (act, icon, title, disabled) {
+                    return '<button type="button" class="li-btn' + (act === 'del' ? ' del' : '') + '" data-li="' + act + '" data-key="' + esc(L.key) + '" data-i="' + i + '" title="' + title + '" aria-label="' + title + '"' + (disabled ? ' disabled' : '') + '><i class="fas ' + icon + '"></i></button>';
+                };
+                h += '<details class="li-item' + (L.hide && it[L.hide] ? ' is-hidden' : '') + '" data-k="' + esc(k) + '"' + (site.open[k] ? ' open' : '') + '>' +
+                    '<summary><span class="num">' + (i + 1) + '</span><span class="sum" data-sum="' + esc(k) + '">' + esc(sumText(L, it)) + '</span>' +
+                    btn('up', 'fa-arrow-up', 'Move up', i === 0) + btn('down', 'fa-arrow-down', 'Move down', i === arr.length - 1) +
+                    (arr.length < L.max ? btn('dup', 'fa-clone', 'Duplicate') : '') + btn('del', 'fa-trash', 'Delete') + '</summary>' +
+                    '<div class="li-body">' + L.item.map(function (f) { return fieldHTML(k + '.' + f[0], f[1], f[2], f[3]); }).join('') + '</div></details>';
+            });
+            if (!arr.length) h += '<p class="ws-help">Nothing here yet.</p>';
+            h += '</div>';
+            if (arr.length < L.max) h += '<button type="button" class="st-btn" data-li-add="' + esc(L.key) + '"><i class="fas fa-plus"></i> ' + esc(L.add) + '</button>';
+            return h;
+        }
+
+        function lookHTML() {
+            var accent = site.content.theme.accent;
+            var h = '<div class="ws-field"><span class="st-label">Main colour</span><div class="swatches">' + ACCENTS.map(function (a) {
+                return '<button type="button" class="swatch" data-accent="' + a[0] + '" title="' + esc(a[1]) + '" aria-label="' + esc(a[1]) + '" aria-pressed="' + (a[0] === accent) + '" style="background:' + a[0] + '"></button>';
+            }).join('') + '<input type="color" data-path="theme.accent" data-type="color" value="' + esc(accent) + '" title="Any colour" aria-label="Pick any colour"></div>' +
+                '<small>Used for buttons, highlights and the coloured headline.</small></div>';
+            h += '<div class="ws-field"><span class="st-label">Show these sections</span><div class="ws-checks">' + Object.keys(SECTION_NAMES).map(function (k) {
+                return '<label class="ws-check"><input type="checkbox" data-path="sections.' + k + '" data-type="check"' + (site.content.sections[k] ? ' checked' : '') + '> ' + esc(SECTION_NAMES[k]) + '</label>';
+            }).join('') + '</div><small>Section numbers (01, 02…) and the menu update automatically.</small></div><hr class="ws-sep">';
+            return h;
+        }
+
+        function historyHTML() {
+            var h = '<ul class="ov-list">';
+            if (!site.history.length) h += '<li>No earlier versions yet — they appear after your first publish.</li>';
+            site.history.forEach(function (x) {
+                h += '<li><i class="fas fa-code-commit"></i><span class="grow">' + esc(when(x.at) || 'Original homepage') + ' <small>' + esc(x.note || '') + '</small></span>' +
+                    '<button type="button" class="st-btn small" data-restore="' + x.index + '"><i class="fas fa-rotate-left"></i> Restore</button></li>';
+            });
+            h += '</ul><hr class="ws-sep"><div class="ws-field"><span class="st-label">Start over</span>' +
+                '<p class="ws-help">Go back to the homepage exactly as it was built (the current version is kept in the history above).</p>' +
+                '<div><button type="button" class="st-btn danger" id="ws-reset"' + (site.saved ? '' : ' disabled') + '><i class="fas fa-arrow-rotate-left"></i> Reset to the original homepage</button></div></div>';
+            return h;
+        }
+
+        function renderSiteNav() {
+            $('ws-nav').innerHTML = SECS.map(function (s) {
+                return '<button type="button" data-sec="' + s.id + '" aria-current="' + (s.id === site.sec) + '"><i class="fas ' + s.icon + '"></i> ' + esc(s.label) + '</button>';
+            }).join('');
+        }
+        function renderSiteForm() {
+            if (!site.content) return;
+            var s = secById(site.sec);
+            var h = '<h2><i class="fas ' + s.icon + '" style="color:var(--primary)"></i> ' + esc(s.label) + '</h2>';
+            if (s.help) h += '<p class="ws-help">' + esc(s.help) + '</p>';
+            if (s.custom === 'look') h += lookHTML();
+            if (s.custom === 'history') h += historyHTML();
+            (s.fields || []).forEach(function (f) { h += fieldHTML(f[0], f[1], f[2], f[3]); });
+            if (s.list) h += listHTML(s.list);
+            if (s.list2) h += listHTML(s.list2);
+            $('ws-form').innerHTML = h;
+        }
+        function openSec(id) {
+            site.sec = id;
+            renderSiteNav();
+            renderSiteForm();
+            scrollPreviewTo(secById(id).anchor);
+        }
+
+        /* ---------- editing ---------- */
+        function readInput(el) {
+            var t = el.getAttribute('data-type');
+            if (t === 'check') return el.checked;
+            if (t === 'csv') return el.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+            if (t === 'lines') return el.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+            if (t === 'number') return Math.max(0, Math.min(100, Number(el.value) || 0));
+            return el.value;
+        }
+        function siteChanged() {
+            site.dirty = true;
+            updateSaveBar();
+            schedulePreview();
+            clearTimeout(site.backupTimer);
+            site.backupTimer = setTimeout(function () {
+                try { localStorage.setItem(SITE_BACKUP, JSON.stringify({ content: site.content, base: site.updated, at: Date.now() })); } catch (e) { /* ignore */ }
+            }, 600);
+        }
+        function onFieldInput(e) {
+            var el = e.target, path = el.getAttribute && el.getAttribute('data-path');
+            if (!path || !site.content) return;
+            var val = readInput(el);
+            setPath(site.content, path, val);
+            var t = el.getAttribute('data-type');
+            if (t === 'icon') { var ic = document.querySelector('[data-icon-of="' + el.id + '"]'); if (ic) ic.className = val; }
+            if (t === 'image' || t === 'photo') { var th = document.querySelector('[data-thumb-of="' + el.id + '"]'); if (th) th.innerHTML = thumbHTML(val, t); }
+            if (t === 'color') [].forEach.call(document.querySelectorAll('[data-accent]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-accent') === val)); });
+            var m = path.match(/^(.+)\.(\d+)\.([A-Za-z]+)$/);
+            if (m) {
+                var L = listSpec(m[1]);
+                if (L) {
+                    var item = getPath(site.content, m[1] + '.' + m[2]);
+                    var sum = document.querySelector('[data-sum="' + m[1] + '.' + m[2] + '"]');
+                    if (sum) sum.textContent = sumText(L, item);
+                    if (L.hide && m[3] === L.hide) {
+                        var d = document.querySelector('.li-item[data-k="' + m[1] + '.' + m[2] + '"]');
+                        if (d) d.classList.toggle('is-hidden', !!val);
+                    }
+                }
+            }
+            siteChanged();
+        }
+        $('ws-form').addEventListener('input', onFieldInput);
+        $('ws-form').addEventListener('change', function (e) {
+            var el = e.target;
+            if (el.type === 'file' && el.hasAttribute('data-upload')) return uploadSiteImage(el);
+            if (el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'color') onFieldInput(e);
+        });
+        $('ws-form').addEventListener('toggle', function (e) {
+            var k = e.target.getAttribute && e.target.getAttribute('data-k');
+            if (k) site.open[k] = e.target.open;
+        }, true);
+
+        function uploadSiteImage(input) {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            var path = input.getAttribute('data-upload');
+            toast('Resizing and uploading…');
+            uploadImage(file, Number(input.getAttribute('data-max')) || 1400).then(function (url) {
+                setPath(site.content, path, url);
+                renderSiteForm();
+                siteChanged();
+                toast('Picture added. Press “Save & publish” to put it live.', 'ok');
+            }).catch(function (err) { toast(err.message, 'err'); });
+        }
+
+        function addListItem(key) {
+            var L = listSpec(key), arr = getPath(site.content, key);
+            if (!L || !arr || arr.length >= L.max) return;
+            arr.push(clone(L.blank));
+            site.open = {};
+            site.open[key + '.' + (arr.length - 1)] = true;
+            renderSiteForm();
+            siteChanged();
+            var el = document.querySelector('.li-item[data-k="' + key + '.' + (arr.length - 1) + '"]');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                var first = el.querySelector('.li-body input, .li-body textarea');
+                if (first) setTimeout(function () { first.focus(); if (first.select) first.select(); }, 250);
+            }
+        }
+
+        $('ws-form').addEventListener('click', function (e) {
+            var b = e.target.closest('button, [data-accent]');
+            if (!b) return;
+            if (b.hasAttribute('data-li')) {
+                e.preventDefault();
+                var key = b.getAttribute('data-key'), i = Number(b.getAttribute('data-i')), act = b.getAttribute('data-li');
+                var arr = getPath(site.content, key), L = listSpec(key);
+                if (act === 'del') {
+                    if (!confirm('Delete “' + sumText(L, arr[i]) + '”?')) return;
+                    arr.splice(i, 1);
+                    site.open = {};
+                } else if (act === 'dup') {
+                    arr.splice(i + 1, 0, clone(arr[i]));
+                    site.open = {}; site.open[key + '.' + (i + 1)] = true;
+                } else {
+                    var j = act === 'up' ? i - 1 : i + 1;
+                    if (j < 0 || j >= arr.length) return;
+                    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+                    site.open = {}; site.open[key + '.' + j] = true;
+                }
+                renderSiteForm();
+                siteChanged();
+                return;
+            }
+            if (b.hasAttribute('data-li-add')) return addListItem(b.getAttribute('data-li-add'));
+            if (b.hasAttribute('data-clear')) {
+                setPath(site.content, b.getAttribute('data-clear'), '');
+                renderSiteForm();
+                siteChanged();
+                return;
+            }
+            if (b.hasAttribute('data-accent')) {
+                site.content.theme.accent = b.getAttribute('data-accent');
+                renderSiteForm();
+                siteChanged();
+                return;
+            }
+            if (b.hasAttribute('data-restore')) {
+                var idx = Number(b.getAttribute('data-restore'));
+                if (site.dirty && !confirm('You have unpublished changes. Restoring will replace them. Continue?')) return;
+                if (!confirm('Publish this earlier version of your homepage now?')) return;
+                api('site/restore', { method: 'POST', json: { index: idx } }).then(function (d) {
+                    applySite(d);
+                    toast('Restored and published.', 'ok');
+                }).catch(function (err) { toast(err.message, 'err'); });
+                return;
+            }
+            if (b.id === 'ws-reset') {
+                if (!confirm('Reset your homepage to the original built-in version? Your current version stays in the history, so you can undo this.')) return;
+                api('site/reset', { method: 'POST', json: {} }).then(function (d) {
+                    applySite(d);
+                    toast('Homepage reset to the original.', 'ok');
+                }).catch(function (err) { toast(err.message, 'err'); });
+            }
+        });
+
+        $('ws-nav').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-sec]');
+            if (b) openSec(b.getAttribute('data-sec'));
+        });
+
+        /* ---------- preview ---------- */
+        var sitePreviewTimer;
+        function schedulePreview() {
+            clearTimeout(sitePreviewTimer);
+            sitePreviewTimer = setTimeout(refreshSitePreview, 450);
+        }
+        function refreshSitePreview() {
+            if (!site.content || $('panel-site').hidden) return;
+            api('site/preview', { method: 'POST', json: { content: site.content }, raw: true }).then(function (html) {
+                var frame = $('ws-preview'), y = 0;
+                try { y = frame.contentWindow.scrollY; } catch (e) { /* ignore */ }
+                frame.onload = function () {
+                    if (site.jump) { scrollPreviewTo(site.jump); site.jump = null; }
+                    else { try { frame.contentWindow.scrollTo(0, y); } catch (e) { /* ignore */ } }
+                };
+                frame.srcdoc = html;
+                sizePreview();
+            }).catch(function (err) {
+                $('ws-preview').srcdoc = '<body style="background:#08090b;color:#ff8a8a;font-family:sans-serif;padding:40px">' + esc(err.message) + '</body>';
+            });
+        }
+        function scrollPreviewTo(anchor) {
+            try {
+                var w = $('ws-preview').contentWindow, el = w.document.getElementById(anchor);
+                if (!el) { site.jump = anchor; return; }
+                w.scrollTo({ top: anchor === 'home' ? 0 : el.getBoundingClientRect().top + w.scrollY - 90, behavior: 'smooth' });
+            } catch (e) { site.jump = anchor; }
+        }
+        function sizePreview() {
+            var box = $('pv-box'), frame = $('ws-preview');
+            if (!box.clientWidth) return;
+            var w = site.device === 'mobile' ? 390 : 1280;
+            var s = Math.min(1, box.clientWidth / w);
+            frame.style.width = w + 'px';
+            frame.style.height = Math.ceil(box.clientHeight / s) + 'px';
+            frame.style.transform = 'scale(' + s + ')';
+            frame.style.left = Math.max(0, (box.clientWidth - w * s) / 2) + 'px';
+        }
+        window.addEventListener('resize', sizePreview);
+        [].forEach.call(document.querySelectorAll('[data-dev]'), function (b) {
+            b.addEventListener('click', function () {
+                site.device = b.getAttribute('data-dev');
+                [].forEach.call(document.querySelectorAll('[data-dev]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+                sizePreview();
+            });
+        });
+
+        /* ---------- load / save ---------- */
+        function updateSaveBar() {
+            var m = $('ws-msg');
+            if (site.dirty) {
+                m.className = 'msg dirty';
+                m.innerHTML = '<i class="fas fa-circle"></i> Unpublished changes — visitors still see the previous version';
+            } else {
+                m.className = 'msg';
+                m.innerHTML = '<i class="fas fa-circle-check" style="color:var(--primary)"></i> ' + (site.saved
+                    ? 'Live — published ' + esc(when(site.updated))
+                    : 'Your site shows the original homepage. Change anything and publish to manage it from here.');
+            }
+            $('ws-save').disabled = !site.dirty;
+            $('ws-discard').disabled = !site.dirty;
+        }
+        function applySite(d) {
+            site.content = d.content;
+            site.updated = d.updated || '';
+            site.saved = !!d.updated;
+            if (d.history) site.history = d.history;
+            site.dirty = false;
+            site.loaded = JSON.stringify(d.content);
+            try { localStorage.removeItem(SITE_BACKUP); } catch (e) { /* ignore */ }
+            updateSaveBar();
+            renderSiteNav();
+            renderSiteForm();
+            renderOverview();
+            refreshSitePreview();
+        }
+        function loadSite() {
+            return api('site/get').then(function (d) {
+                site.content = d.content;
+                site.updated = d.updated || '';
+                site.saved = d.saved;
+                site.history = d.history || [];
+                site.dirty = false;
+                site.loaded = JSON.stringify(d.content);
+                $('ws-icons').innerHTML = ICONS.map(function (i) { return '<option value="' + i + '">'; }).join('');
+                updateSaveBar();
+                renderSiteNav();
+                renderSiteForm();
+                renderOverview();
+                refreshSitePreview();
+                checkSiteBackup();
+            });
+        }
+        function saveSite(force) {
+            $('ws-save').disabled = true;
+            $('ws-save').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publishing…';
+            api('site/save', { method: 'POST', json: { content: site.content, base: site.updated, force: !!force } }).then(function (d) {
+                applySite(d);
+                toast('Published! Your homepage is updated.', 'ok');
+            }).catch(function (err) {
+                if (/another device/.test(err.message) && confirm(err.message + '\n\nPublish your version anyway? (The other version is kept in History.)')) return saveSite(true);
+                toast(err.message, 'err');
+                updateSaveBar();
+            }).then(function () {
+                $('ws-save').innerHTML = '<i class="fas fa-cloud-arrow-up"></i> Save &amp; publish';
+            });
+        }
+        $('ws-save').addEventListener('click', function () { saveSite(false); });
+        $('ws-discard').addEventListener('click', function () {
+            if (!confirm('Throw away your unpublished changes?')) return;
+            try { localStorage.removeItem(SITE_BACKUP); } catch (e) { /* ignore */ }
+            loadSite().catch(function (err) { toast(err.message, 'err'); });
+        });
+
+        function checkSiteBackup() {
+            var b = null;
+            try { b = JSON.parse(localStorage.getItem(SITE_BACKUP) || 'null'); } catch (e) { /* ignore */ }
+            if (!b || !b.content || JSON.stringify(b.content) === site.loaded) { $('ws-restore').hidden = true; return; }
+            $('ws-restore').hidden = false;
+        }
+        $('ws-restore-yes').addEventListener('click', function () {
+            try {
+                var b = JSON.parse(localStorage.getItem(SITE_BACKUP) || 'null');
+                if (b && b.content) { site.content = b.content; renderSiteForm(); siteChanged(); }
+            } catch (e) { /* ignore */ }
+            $('ws-restore').hidden = true;
+            showTab('site');
+        });
+        $('ws-restore-no').addEventListener('click', function () {
+            try { localStorage.removeItem(SITE_BACKUP); } catch (e) { /* ignore */ }
+            $('ws-restore').hidden = true;
+        });
+
+        /* ================= OVERVIEW ================= */
+
+        var ov = { posts: null, docs: null, sec: null };
+        function loadOverview() {
+            api('blog/list').then(function (d) { ov.posts = d.posts || []; renderOverview(); }).catch(function () { ov.posts = ov.posts || []; renderOverview(); });
+            api('list').then(function (d) { ov.docs = d.docs || []; renderOverview(); }).catch(function () { /* ignore */ });
+            api('security').then(function (d) { ov.sec = d; renderOverview(); }).catch(function () { /* ignore */ });
+        }
+        function ago(iso) {
+            var t = Date.parse(iso);
+            if (!t) return '';
+            var m = Math.round((Date.now() - t) / 60000);
+            if (m < 1) return 'just now';
+            if (m < 60) return m + ' min ago';
+            var h = Math.round(m / 60);
+            if (h < 24) return h + ' h ago';
+            var d = Math.round(h / 24);
+            return d < 31 ? d + ' days ago' : when(iso);
+        }
+        function renderOverview() {
+            var c = site.content;
+            if (c) $('ov-name').textContent = (c.profile.name || 'there').split(' ')[0];
+            var items = c ? c.projects.items : [];
+            var shown = items.filter(function (p) { return !p.hidden; });
+            var posts = ov.posts || [], pub = posts.filter(function (p) { return p.status === 'published'; });
+            var signIns = ov.sec && ov.sec.signIns ? ov.sec.signIns.filter(function (s) { return (s.event || 'Signed in') === 'Signed in'; }) : [];
+            var stat = function (label, value, sub, go) {
+                return '<div class="st-panel ov-stat"' + (go ? ' data-go="' + go + '" style="cursor:pointer"' : '') + '><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong><small>' + esc(sub) + '</small></div>';
+            };
+            $('ov-stats').innerHTML =
+                stat('Projects', c ? shown.length : '…', c ? (items.length - shown.length ? (items.length - shown.length) + ' hidden' : 'all shown on site') : '', 'sec:projects') +
+                stat('Blog posts', ov.posts ? pub.length : '…', ov.posts ? (posts.length - pub.length) + ' draft' + (posts.length - pub.length === 1 ? '' : 's') : '', 'blog') +
+                stat('Resources', ov.docs ? ov.docs.length : '…', ov.docs ? 'documents in the library' : '', 'upload') +
+                stat('Homepage', site.saved ? 'Live' : 'Original', site.saved ? 'updated ' + ago(site.updated) : 'not edited here yet', 'site') +
+                stat('Failed logins', ov.sec ? (ov.sec.failures || []).length : '…', ov.sec ? 'recent wrong passwords' : '', 'security');
+
+            if (c) {
+                var P = c.profile;
+                $('ov-profile').innerHTML = '<div class="ov-profile"><img src="' + esc(P.photo || '/assets/bibek-bharati.webp') + '" alt="">' +
+                    '<dl><dt>' + esc(P.name) + '</dt><dd>' + esc(P.role) + '</dd>' +
+                    (c.contact.email ? '<dd><i class="fas fa-envelope"></i> ' + esc(c.contact.email) + '</dd>' : '') +
+                    (c.contact.phone ? '<dd><i class="fas fa-phone"></i> ' + esc(c.contact.phone) + '</dd>' : '') +
+                    (c.contact.location ? '<dd><i class="fas fa-location-dot"></i> ' + esc(c.contact.location) + '</dd>' : '') +
+                    '<dd><i class="fas fa-link"></i> ' + c.contact.links.length + ' social link' + (c.contact.links.length === 1 ? '' : 's') + '</dd></dl></div>' +
+                    (c.announcement.show && c.announcement.text ? '<p class="ws-help"><i class="fas fa-bullhorn" style="color:var(--primary)"></i> Announcement on: “' + esc(c.announcement.text) + '”</p>' : '');
+
+                $('ov-projects').innerHTML = items.length ? items.map(function (p, i) {
+                    return '<li><i class="' + esc(p.icon) + '"></i><span class="grow">' + esc(p.title) + '</span>' +
+                        (p.hidden ? '<span class="pill draft">hidden</span>' : p.status ? '<span class="pill pub">' + esc(p.status) + '</span>' : '') +
+                        (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener" title="Open project"><i class="fas fa-arrow-up-right-from-square"></i></a>' : '<small>no link</small>') +
+                        '<button type="button" class="li-btn" data-go="edit-project:' + i + '" title="Edit"><i class="fas fa-pen"></i></button></li>';
+                }).join('') : '<li>No projects yet.</li>';
+            }
+
+            if (ov.posts) {
+                $('ov-posts').innerHTML = posts.length ? posts.slice(0, 6).map(function (p) {
+                    return '<li><i class="fas fa-file-lines"></i><span class="grow">' + esc(p.title || p.slug) + '</span>' +
+                        '<span class="pill ' + (p.status === 'published' ? 'pub' : 'draft') + '">' + (p.status === 'published' ? 'live' : 'draft') + '</span>' +
+                        (p.status === 'published' ? '<a href="/blog/' + esc(p.slug) + '/" target="_blank" rel="noopener" title="Open post"><i class="fas fa-arrow-up-right-from-square"></i></a>' : '') +
+                        '<small>' + esc(ago(p.updated)) + '</small></li>';
+                }).join('') : '<li>No posts written in the Studio yet.</li>';
+            }
+
+            if (ov.sec) {
+                $('ov-signins').innerHTML = signIns.length ? signIns.slice(0, 4).map(function (s) {
+                    return '<li><i class="fas fa-right-to-bracket"></i><span class="grow">' + esc(device(s.device)) + ' · ' + esc(s.place || s.ip) + '</span><small>' + esc(ago(s.at)) + '</small></li>';
+                }).join('') : '<li>None recorded.</li>';
+            }
+
+            if (!c) return;
+            var checks = [];
+            var add = function (ok, text) { checks.push([ok, text]); };
+            add(site.saved, site.saved ? 'Your homepage is managed from this Studio.' : 'Your homepage still shows the original built-in version. Edit anything in Website and publish once to manage it here.');
+            var li = c.contact.links.filter(function (l) { return l.type === 'linkedin'; })[0];
+            if (li) add(!/^https?:\/\/(www\.)?linkedin\.com\/?$/i.test(li.url), /^https?:\/\/(www\.)?linkedin\.com\/?$/i.test(li.url) ? 'Your LinkedIn icon opens LinkedIn’s homepage, not your profile. Add your profile link in Contact & links.' : 'LinkedIn link points to your profile.');
+            var noLink = shown.filter(function (p) { return !p.url && !p.codeUrl; });
+            add(!noLink.length, noLink.length ? noLink.length + ' project(s) have no link: ' + noLink.map(function (p) { return p.title; }).join(', ') : 'Every project has a link.');
+            var noDesc = shown.filter(function (p) { return (p.description || '').length < 30; });
+            add(!noDesc.length, noDesc.length ? noDesc.length + ' project(s) need a longer description.' : 'Every project has a description.');
+            var dl = (c.meta.description || '').length;
+            add(dl >= 50 && dl <= 160, dl >= 50 && dl <= 160 ? 'Google description is a good length.' : 'Google description is ' + dl + ' characters; 50–160 works best (Look & sections).');
+            add(!!c.contact.email, c.contact.email ? 'Visitors can email you.' : 'Add an email address so people can contact you.');
+            if (c.announcement.show && !c.announcement.text) add(false, 'The announcement is switched on but has no message.');
+            var drafts = posts.length - pub.length;
+            if (ov.posts && drafts) add(false, drafts + ' blog draft' + (drafts === 1 ? ' is' : 's are') + ' not published yet.');
+            if (ov.sec && !ov.sec.passwordStrong) add(false, 'Your Studio password is short — use 16+ characters.');
+            $('ov-checks').innerHTML = checks.map(function (x) {
+                return '<li><i class="fas ' + (x[0] ? 'fa-circle-check ok' : 'fa-triangle-exclamation warn') + '"></i><span>' + esc(x[1]) + '</span></li>';
+            }).join('');
+        }
+
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-go]');
+            if (!b || !site.content && /project|sec:/.test(b.getAttribute('data-go'))) return;
+            var go = b.getAttribute('data-go');
+            window.scrollTo({ top: 0 });
+            if (go === 'add-project') { showTab('site'); openSec('projects'); addListItem('projects.items'); }
+            else if (go === 'new-post') { showTab('blog'); $('new-post').click(); }
+            else if (go === 'blog') showTab('blog');
+            else if (go === 'upload') showTab('res');
+            else if (go === 'security') showTab('sec');
+            else if (go === 'site') showTab('site');
+            else if (go.indexOf('sec:') === 0) { showTab('site'); openSec(go.slice(4)); }
+            else if (go.indexOf('edit-project:') === 0) {
+                site.open = {}; site.open['projects.items.' + go.split(':')[1]] = true;
+                showTab('site'); openSec('projects');
+                var el = document.querySelector('.li-item[data-k="projects.items.' + go.split(':')[1] + '"]');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
         /* ---------------- start ---------------- */
         fill({ date: today() });
         setStatus('new');
         loadPosts();
-        if (location.hash === '#resources') showTab('res');
-        if (location.hash === '#security') showTab('sec');
+        loadSite().catch(function (err) {
+            $('ws-msg').textContent = err.message;
+            $('ws-form').innerHTML = '<p class="bl-empty">' + esc(err.message) + '</p>';
+        });
+        var startTab = { '#website': 'site', '#blog': 'blog', '#resources': 'res', '#security': 'sec' }[location.hash] || 'home';
+        showTab(startTab);
     })();
     </script>
 </body>
