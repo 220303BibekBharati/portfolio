@@ -18,6 +18,7 @@
  *             functions/blog serves the published ones at /blog/<slug>/.
  */
 
+import { CSP_REPORT_URI } from '../../lib/cybershield.js';
 import {
     renderPostPage, extractHeader, splitTags, renderBody, readMinutes, autoSummary, safeCover,
     slugify as slugifyPost,
@@ -79,6 +80,7 @@ function ownerPageCsp(nonce) {
         "base-uri 'none'",
         "object-src 'none'",
         "frame-ancestors 'none'",
+        `report-uri ${CSP_REPORT_URI}`, // CyberShield: blocked scripts on owner pages
     ].join('; ');
 }
 
