@@ -446,7 +446,7 @@ h1 em { font-style: normal; color: inherit; }
 
 /* 404 */
 
-.not-found { padding: 48px 0 0; }
+.not-found { padding-top: 48px; }
 
 /* Resources (style.css + vault.css underneath): calm them down */
 
