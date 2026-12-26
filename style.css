@@ -1040,6 +1040,20 @@ header.scrolled {
     box-shadow: var(--shadow);
 }
 
+/* Featured project: full width, visual beside the text */
+.project-featured {
+    grid-column: 1 / -1;
+    flex-direction: row;
+}
+
+.project-featured .project-visual {
+    flex: 0 0 34%;
+    height: auto;
+    min-height: 240px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+}
+
 .project-visual {
     position: relative;
     display: grid;
@@ -1650,6 +1664,18 @@ a.contact-item:hover .contact-go {
 
 /* Phones */
 @media (max-width: 640px) {
+    .project-featured {
+        flex-direction: column;
+    }
+
+    .project-featured .project-visual {
+        flex: none;
+        height: 190px;
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
     :root {
         --header-h: 66px;
     }
