@@ -549,3 +549,26 @@ h1 em { font-style: normal; color: inherit; }
 
 .vault-layout { display: block; }
 .vault-layout > * + * { margin-top: 32px; }
+
+/* Old style.css gives every <header> a sticky dark band: undo it */
+header.top {
+    position: static;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    padding-top: 0;
+}
+
+/* Only regular and medium Newsreader are loaded */
+.topic-head h3,
+.vault-heading h1,
+.vault-layout h2 { font-weight: 500; }
+
+.topic-card,
+.topic-head { background: none; }
+.topic-card { border-radius: 0; border-width: 1px 0 0; }
+
+.doc-main,
+.doc-main:hover { text-decoration: none; }
+.doc-main:hover .doc-title { text-decoration: underline; text-underline-offset: 3px; }
