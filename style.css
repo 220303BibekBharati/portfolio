@@ -1145,6 +1145,12 @@ header.scrolled {
 
 .project-card p {
     margin-bottom: 18px;
+    /* Justified: every line runs the full width of the card */
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-wrap: pretty;
 }
 
 .project-tech {
