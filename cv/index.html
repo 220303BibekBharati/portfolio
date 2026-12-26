@@ -17,14 +17,14 @@
             --soft: #475569;
             --muted: #64748b;
             --rule: #e2e8f0;
-            --accent: #047857;
+            --accent: #3d4b42;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-            background: #0a0c10;
+            background: #161615;
             color: var(--ink);
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
@@ -43,37 +43,26 @@
             justify-content: space-between;
             gap: 12px;
             padding: calc(12px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
-            background: rgba(10, 12, 16, 0.92);
-            -webkit-backdrop-filter: blur(12px);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.08);
-            color: #e8ecf1;
+            background: #161615;
+            border-bottom: 1px solid #2c2b28;
+            color: #e6e3db;
         }
 
         .cv-bar a,
         .cv-bar button {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            height: 40px;
-            padding: 0 16px;
-            border-radius: 10px;
-            border: 1px solid rgba(226, 232, 240, 0.15);
-            background: transparent;
-            color: #e8ecf1;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #9b978d;
             font: inherit;
-            font-size: 0.88rem;
-            font-weight: 600;
+            font-size: 15px;
             cursor: pointer;
         }
 
-        .cv-bar button.primary {
-            border-color: #6ee7b7;
-            background: #6ee7b7;
-            color: #03140d;
-        }
+        .cv-bar a:hover,
+        .cv-bar button:hover { color: #e6e3db; }
 
-        .cv-bar .actions { display: flex; gap: 8px; }
+        .cv-bar .actions { display: flex; gap: 18px; }
 
         /* sheet */
         .sheet {
@@ -208,10 +197,10 @@
 </head>
 <body>
     <div class="cv-bar">
-        <a href="/"><i class="fas fa-arrow-left"></i><span class="label">Portfolio</span></a>
+        <a href="/">← Bibek Bharati</a>
         <div class="actions">
-            <a href="mailto:bharatibibek66@gmail.com"><i class="fas fa-envelope"></i><span class="label">Contact</span></a>
-            <button type="button" class="primary" onclick="window.print()"><i class="fas fa-file-pdf"></i> Save as PDF</button>
+            <a href="mailto:bharatibibek66@gmail.com">Email me</a>
+            <button type="button" onclick="window.print()">Save as PDF</button>
         </div>
     </div>
 
@@ -235,7 +224,7 @@
             <div>
                 <section>
                     <h2>Profile</h2>
-                    <p>Cybersecurity-focused professional with a strong interest in defending systems, analysing threats, and building secure digital experiences that are both resilient and practical. My background combines cybersecurity fundamentals, ethical hacking, and modern web development, allowing me to approach security with a balance of technical depth and product clarity.</p>
+                    <p>MSc Cyber Security Management student at Coventry University, with a BSc in Cyber Security and Ethical Hacking. I’m most interested in security operations, incident response, and cloud and IoT security, and I build web tools to put that into practice.</p>
                 </section>
 
                 <section>
@@ -320,7 +309,7 @@
 
                 <section>
                     <h2>Availability</h2>
-                    <p>Open to collaborations, security-focused product work, and meaningful opportunities where thoughtful design and technical rigor matter.</p>
+                    <p>Open to security work, collaborations and opportunities. Email is the best way to reach me.</p>
                 </section>
             </aside>
         </div>

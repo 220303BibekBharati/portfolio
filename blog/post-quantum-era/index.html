@@ -15,14 +15,11 @@
     <meta property="og:image" content="https://bibekbharati.com.np/assets/bibek-bharati.jpg">
     <meta property="article:published_time" content="2026-12-09">
     <meta name="twitter:card" content="summary">
-    <script>document.documentElement.classList.add('js');</script>
     <link rel="icon" type="image/svg+xml" href="/b-icon.svg">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=20261214">
-    <link rel="stylesheet" href="/blog/blog.css?v=20261213">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site.css?v=20261226">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -37,36 +34,23 @@
     <script src="https://cybershield-ai.bharatibibek66.workers.dev/cs-monitor.js" data-key="6a54456455f6c03505f3e1816fe00e83" async></script>
 </head>
 <body>
-    <div class="blog-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#article">Skip to article</a>
 
-    <header id="header">
-        <div class="container">
-            <nav class="main-nav" aria-label="Primary">
-                <a href="/" class="brand" aria-label="Bibek Bharati home">
-                    <span class="brand-mark">B</span>
-                    <span class="brand-name">BIBEK.B</span>
-                </a>
-                <div class="nav-links" id="primary-nav">
-                    <a href="/#about">ABOUT</a>
-                    <a href="/#projects">PROJECTS</a>
-                    <a href="/#education">EDUCATION</a>
-                    <a href="/blog/" class="active" aria-current="page">BLOG</a>
-                    <a href="/#contact" class="nav-contact">CONTACT</a>
-                    <a href="/resources/" class="nav-resources"><i class="fas fa-book-open" aria-hidden="true"></i> RESOURCES</a>
-                </div>
-                <a href="/#contact" class="nav-button">CONTACT <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                <button class="hamburger" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav" type="button">
-                    <span></span><span></span><span></span>
-                </button>
-            </nav>
-        </div>
+    <header class="top">
+        <a href="/" class="name">Bibek Bharati</a>
+        <nav aria-label="Main">
+            <a href="/#projects">Projects</a>
+            <a href="/blog/" aria-current="page">Writing</a>
+            <a href="/resources/">Resources</a>
+            <a href="/cv/">CV</a>
+            <a href="/#contact">Contact</a>
+        </nav>
     </header>
 
     <main class="blog-shell">
         <div class="container">
             <div class="post-header">
-                <a href="/blog/" class="post-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> ALL POSTS</a>
+                <a href="/blog/" class="post-back">All posts</a>
                 <div class="blog-meta-row">
                     <span class="blog-chip is-accent">Quantum Computing</span>
                     <span class="blog-chip">Cybersecurity</span>
@@ -183,8 +167,7 @@
                     </section>
 
                     <div class="post-end">
-                        <p>Want the deeper version? Read my research review on quantum computing and cybersecurity.</p>
-                        <a href="/resources/read/quantum-computing/quantum-cybersecurity-research-01" class="btn btn-primary">Read the paper <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <p>Want the deeper version? <a href="/resources/read/quantum-computing/quantum-cybersecurity-research-01">Read my research review</a> on quantum computing and cybersecurity.</p>
                     </div>
                 </article>
 
@@ -204,10 +187,10 @@
                     <div class="share-box">
                         <h2>Share</h2>
                         <div class="share-buttons">
-                            <button type="button" data-copy aria-label="Copy link"><i class="fas fa-link" aria-hidden="true"></i></button>
-                            <a data-share="linkedin" href="#" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
-                            <a data-share="x" href="#" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
-                            <a data-share="email" href="#" aria-label="Share by email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                            <button type="button" data-copy>Copy link</button>
+                            <a data-share="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+                            <a data-share="x" href="#" target="_blank" rel="noopener">X</a>
+                            <a data-share="email" href="#">Email</a>
                         </div>
                         <p class="share-status" role="status"></p>
                     </div>
@@ -216,15 +199,9 @@
         </div>
     </main>
 
-    <footer class="footer">
-        <div class="container footer-content">
-            <span class="footer-brand"><span class="brand-mark">B</span> Bibek Bharati</span>
-            <p>&copy; <span id="year"></span> Bibek Bharati. All rights reserved.</p>
-            <a href="#header" class="to-top" aria-label="Back to top"><i class="fas fa-arrow-up"></i></a>
-        </div>
+    <footer class="site-footer">
+        <p>Bibek Bharati, Kathmandu, Nepal · 2026</p>
     </footer>
-
-    <script src="/script.js?v=20261213"></script>
     <script src="/blog/blog.js?v=20261213"></script>
 </body>
 </html>
